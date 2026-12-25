@@ -103,6 +103,9 @@ export default function App() {
           )}
         </div>
         <div className="flex items-center gap-3">
+          <a href="#/" className="text-sm">
+            Sentence practice
+          </a>
           <button
             onClick={() => setShowPractice(true)}
             disabled={!conversationId || messages.length === 0}
