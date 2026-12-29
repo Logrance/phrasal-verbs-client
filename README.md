@@ -5,7 +5,7 @@
 
 `npm run dev` starts the app and `npm test` runs the tests.
 
-To add accent recordings, list them in `CLIPS` in `src/practice/accents.ts`. To add questions, extend `src/practice/questions.ts`.
+Sentences are read by the device's British voice. To use recordings instead, list them in `CLIPS` in `src/practice/voice.ts`. To add questions, extend `src/practice/questions.ts`.
 
 ---
 

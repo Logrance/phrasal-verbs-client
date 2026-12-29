@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { voiceFor } from "./accents";
 import { markAnswer } from "./marking";
 import { newRound, nextPosition } from "./progress";
 import { QUESTIONS } from "./questions";
+import { voiceFor } from "./voice";
 
 const mark = (id: string, answer: string) =>
   markAnswer(QUESTIONS.find((q) => q.id === id)!, answer);
@@ -47,23 +47,14 @@ describe("markAnswer", () => {
 });
 
 describe("voiceFor", () => {
-  const clips = { rp: { recorded: "rp.mp3" }, scouse: { recorded: "s.mp3" } };
-
-  it("prefers a recording for any accent", () => {
-    expect(voiceFor("rp", "recorded", true, clips)).toEqual({
+  it("prefers a recording, then the device voice", () => {
+    const clips = { recorded: "a.mp3" };
+    expect(voiceFor("recorded", true, clips)).toEqual({
       kind: "clip",
-      url: "rp.mp3",
+      url: "a.mp3",
     });
-    expect(voiceFor("scouse", "recorded", true, clips)).toEqual({
-      kind: "clip",
-      url: "s.mp3",
-    });
-  });
-
-  it("falls back to the device voice for RP only", () => {
-    expect(voiceFor("rp", "new", true, clips).kind).toBe("device");
-    expect(voiceFor("rp", "new", false, clips).kind).toBe("none");
-    expect(voiceFor("scouse", "new", true, clips).kind).toBe("none");
+    expect(voiceFor("new", true, clips).kind).toBe("device");
+    expect(voiceFor("new", false, clips).kind).toBe("none");
   });
 });
 

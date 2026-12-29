@@ -195,14 +195,6 @@
   gap: 14px;
 }
 
-.practice .accents button {
-  padding: 8px 13px;
-}
-.practice .accents button[aria-pressed="true"] {
-  background: var(--panel-ink);
-  color: #2c1030;
-}
-
 .practice .words {
   display: flex;
   flex-wrap: wrap;

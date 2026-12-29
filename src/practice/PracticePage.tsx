@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import "@fontsource-variable/rethink-sans";
 import "./practice.css";
-import { stopVoice } from "./accents";
 import FeedbackPanel from "./FeedbackPanel";
 import { markAnswer } from "./marking";
 import {
@@ -13,6 +12,7 @@ import {
   type Attempt,
 } from "./progress";
 import { modelAnswer, modelSentence, QUESTIONS } from "./questions";
+import { stopVoice } from "./voice";
 
 export default function PracticePage() {
   const [progress, setProgress] = useState(loadProgress);
