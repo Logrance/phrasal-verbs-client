@@ -1,3 +1,14 @@
+# Phrasal Verb Tutor
+
+- `#/` is sentence transformation practice, in `src/practice`. It runs in the browser alone, with no sign-in or backend, and keeps progress in local storage.
+- `#/chat` is the tutor chat. It needs the Firebase settings from `.env.example` in `.env`, and the backend on port 8000.
+
+`npm run dev` starts the app and `npm test` runs the tests.
+
+Sentences are read by the device's British voice. To use recordings instead, list them in `CLIPS` in `src/practice/voice.ts`. To add questions, extend `src/practice/questions.ts`.
+
+---
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

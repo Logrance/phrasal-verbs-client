@@ -19,6 +19,9 @@ export default function LoginPage() {
         >
           Sign in with Google
         </button>
+        <p>
+          <a href="#/">Practise sentences without signing in</a>
+        </p>
       </div>
     </div>
   );

@@ -1,0 +1,258 @@
+.practice {
+  color-scheme: light dark;
+  --bg: light-dark(#f8cfdf, #2a0f2e);
+  --ink: light-dark(#2c1030, #fbe6ef);
+  --soft: light-dark(#6a3f68, #d5a9c6);
+  --panel: light-dark(#3a1440, #421a49);
+  --panel-ink: #fbe6ef;
+  --panel-soft: #dcb4d0;
+  --key: light-dark(#d92f16, #ff6d50);
+  --on-key: light-dark(#fff, #2a0f2e);
+  --field: light-dark(#fff, #190620);
+  --right: #a9e8ff;
+  --wrong: #ffb199;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.5 "Rethink Sans Variable", system-ui, sans-serif;
+}
+
+.practice *:not(.sr-only) {
+  min-width: 0;
+}
+
+.practice button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.practice button.main {
+  background: var(--key);
+  border-color: var(--key);
+  color: var(--on-key);
+}
+.practice button:focus:not(:focus-visible) {
+  outline: none;
+}
+.practice :focus-visible {
+  outline: 3px solid var(--key);
+  outline-offset: 3px;
+}
+.practice aside :focus-visible {
+  outline-color: var(--right);
+}
+.practice .lead:focus {
+  outline: none;
+}
+
+.practice > header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: center;
+  padding: 16px max(5vw, 16px);
+}
+.practice h1 {
+  font-size: 21px;
+  font-weight: 800;
+}
+.practice > header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.practice .steps {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.practice .steps button {
+  width: 44px;
+  padding: 0;
+  border-color: transparent;
+}
+.practice .steps button[aria-current] {
+  border-color: var(--ink);
+}
+.practice .steps button.done {
+  background: var(--ink);
+  color: var(--bg);
+}
+.practice .steps button.done[aria-current] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.practice main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+.practice .task {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  justify-content: center;
+  padding: clamp(20px, 4vw, 56px) max(5vw, 16px) 40px;
+}
+.practice .lead {
+  max-width: 34ch;
+  color: var(--soft);
+  font-size: clamp(20px, 2.1vw, 26px);
+  line-height: 1.35;
+}
+.practice .key {
+  align-self: flex-start;
+  padding: 6px 18px;
+  border-radius: 6px;
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 26px;
+  font-weight: 800;
+  transform: rotate(-2deg);
+}
+.practice .target {
+  font-size: clamp(28px, 3.5vw, 46px);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.practice .target input {
+  width: min(100%, 12em);
+  padding: 2px 12px;
+  border: 0;
+  border-bottom: 4px solid var(--key);
+  border-radius: 6px 6px 0 0;
+  background: var(--field);
+  color: inherit;
+  font: inherit;
+}
+.practice .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.practice .small {
+  color: var(--soft);
+  font-size: 15px;
+}
+.practice .hints {
+  max-width: 52ch;
+  padding-left: 20px;
+  font-size: 16px;
+  list-style: disc;
+}
+.practice .score {
+  font-size: clamp(72px, 11vw, 140px);
+  font-weight: 800;
+  line-height: 0.95;
+}
+
+.practice aside {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  justify-content: center;
+  padding: clamp(24px, 4vw, 56px) clamp(16px, 3.5vw, 52px);
+  background: var(--panel);
+  color: var(--panel-ink);
+}
+.practice aside h2 {
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 800;
+  line-height: 1.08;
+}
+.practice aside h3 {
+  color: var(--panel-soft);
+  font-size: 16px;
+  font-weight: 700;
+}
+.practice aside :is(p, li) {
+  max-width: 54ch;
+}
+.practice aside ul:not(.words, .review) {
+  padding-left: 20px;
+  list-style: disc;
+}
+.practice aside .small {
+  color: var(--panel-soft);
+}
+.practice .review {
+  display: grid;
+  gap: 14px;
+}
+
+.practice .words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 21px;
+  font-weight: 700;
+}
+.practice .words li {
+  padding: 4px 10px;
+  border: 2px solid var(--right);
+  border-radius: 6px;
+  color: var(--right);
+}
+.practice .words .wrong {
+  border-color: var(--wrong);
+  color: var(--wrong);
+  text-decoration: line-through;
+}
+.practice .words .missing {
+  display: flex;
+  align-items: center;
+  border-color: currentColor;
+  border-style: dashed;
+  color: var(--panel-ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.practice .talk {
+  display: grid;
+  gap: 8px;
+}
+.practice .talk p {
+  justify-self: start;
+  padding: 9px 14px;
+  border-radius: 14px 14px 14px 3px;
+  background: #ffffff1c;
+}
+.practice .talk p + p {
+  justify-self: end;
+  border-radius: 14px 14px 3px 14px;
+  background: var(--panel-ink);
+  color: #2c1030;
+}
+
+@media (max-width: 820px) {
+  .practice main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .practice .steps {
+    order: 1;
+    margin-left: 0;
+  }
+  .practice .target input {
+    width: 100%;
+  }
+  .practice :is(.task, aside) {
+    justify-content: flex-start;
+  }
+}
