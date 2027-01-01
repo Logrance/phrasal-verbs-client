@@ -17,9 +17,33 @@ namespace Dunes.EditorTools
         static Material Slate { get { return Paint("Slate", Rgb(0x56687A)); } }
         static Material Tiles { get { return Paint("Tiles", Rgb(0xB5623F)); } }
 
-        static void Town()
+        /// <summary>
+        /// Builds the town and gathers everything in it that gives light under one object. The
+        /// level switches that off until the player finds the city from the top of the wheel.
+        /// </summary>
+        static GameObject HiddenCity()
         {
-            var parent = Group("Walled town");
+            var lit = Group("City lights");
+            var usual = lampLights;
+            int first = lamps.Count;
+            lampLights = lit;
+            var town = Group("Hidden city");
+            Town(town, lit);
+            lampLights = usual;
+
+            LampMesh("City lamps", lamps.GetRange(first, lamps.Count - first), lit);
+            lamps.RemoveRange(first, lamps.Count - first);
+            foreach (var part in town.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (!part.sharedMaterial.IsKeywordEnabled("_EMISSION")) continue;
+                GameObjectUtility.SetStaticEditorFlags(part.gameObject, 0);
+                part.transform.SetParent(lit, true);
+            }
+            return lit.gameObject;
+        }
+
+        static void Town(Transform parent, Transform lit)
+        {
             Ring(parent, "Outer wall", 1f, 6f, 34, 8.5f, 5f);
             Ring(parent, "Inner wall", 0.8f, 10f, 26, 15f, 6f);
             Gate(parent, -DuneShape.TownWidth, 11f);
@@ -32,7 +56,7 @@ namespace Dunes.EditorTools
             foreach (float x in new[] { -9f, 9f })
                 foreach (float z in new[] { -8f, 8f })
                     Tower(castle, new Vector3(x, 0f, z), 19f + (x > 0f ? 3f : 0f), 5.5f, Slate);
-            Windows(castle.position, new Vector3(0f, 0f, -7.1f), Vector3.right, 5, 2, 9f);
+            Windows(castle, castle.position, new Vector3(0f, 0f, -7.1f), Vector3.right, 5, 2, 9f);
 
             var church = Group("Church", parent, OnGround(Church));
             Shape(PrimitiveType.Cube, "Nave", church, new Vector3(0f, 6.5f, 0f), new Vector3(10f, 13f, 24f), Stone, true);
@@ -49,7 +73,7 @@ namespace Dunes.EditorTools
                 float a = Mathf.PI * 2f * (i + 0.5f) / 22f;
                 var at = OnGround(OnRing(1.07f, a)) + Vector3.up * 0.5f;
                 var light = new GameObject("Floodlight").AddComponent<Light>();
-                light.transform.SetParent(parent, false);
+                light.transform.SetParent(lit, false);
                 light.transform.position = at;
                 light.color = Amber;
                 light.range = 19f;
@@ -143,9 +167,9 @@ namespace Dunes.EditorTools
                 }
         }
 
-        static void Windows(Vector3 origin, Vector3 face, Vector3 along, int across, int floors, float spread)
+        static void Windows(Transform building, Vector3 origin, Vector3 face, Vector3 along, int across, int floors, float spread)
         {
-            var parent = Group("Lit windows");
+            var parent = Group("Lit windows", building, -building.position);
             for (int i = 0; i < across; i++)
                 for (int f = 0; f < floors; f++)
                 {
@@ -158,7 +182,7 @@ namespace Dunes.EditorTools
         static void Square(Transform parent)
         {
             var square = Group("Square", parent);
-            // Hugo's food stall. He stands between the back wall and the counter.
+            // Marcel's bread stall. He stands between the back wall and the counter.
             Hut(square, new Vector3(228f, 0f, -14.5f), new Vector3(6f, 3f, 4f), "Terracotta", 0xC9653F);
             Block("Counter", square, new Vector3(228f, 0.45f, -8.4f), new Vector3(5f, 0.9f, 0.7f), "Wood", 0x9A7148, true);
             Awning(square, new Vector3(228f, 0f, -9.8f), 6f, 3.4f, 0xC9653F);
@@ -181,6 +205,12 @@ namespace Dunes.EditorTools
             LampPost(square, new Vector3(240f, 0f, 11f));
             LampPost(square, new Vector3(212f, 0f, -5.5f));
             LampPost(square, new Vector3(177f, 0f, 4.5f));
+
+            for (int i = 0; i < 3; i++)
+                Block("Flour", square, new Vector3(189.5f, 0.35f + (i == 2 ? 0.7f : 0f), -5f + (i == 1 ? 0.8f : 0f)), Vector3.one * 0.68f, "Flour", 0xD8CBB0, true);
+            for (int i = 0; i < 40; i++)
+                Block("Litter", square, new Vector3(Range(224f, 248f), 0.03f, Range(-5f, 13f)), new Vector3(0.22f, 0.03f, 0.3f), i % 3 == 0 ? "White" : "Flour", 0xD8CBB0);
+            Block("Blue bag", square, new Vector3(232.4f, 0.32f, 6.2f), new Vector3(0.5f, 0.65f, 0.35f), "BagBlue", 0x3B82C4);
 
             var well = Group("Well", square, OnGround(new Vector3(234f, 0f, 7f)));
             Shape(PrimitiveType.Cylinder, "Wall", well, new Vector3(0f, 0.45f, 0f), new Vector3(2.4f, 0.45f, 2.4f), Stone, true);
@@ -232,7 +262,10 @@ namespace Dunes.EditorTools
             CheckeredHut(parent, new Vector3(-88f, 0f, -76f), 3, 2, 3);
             CheckeredHut(parent, new Vector3(-86f, 0f, -112f), 2, 2, 3);
             CheckeredHut(parent, new Vector3(-91f, 0f, -150f), 3, 2, 2);
-            Block("Desk", parent, new Vector3(-88.2f, 0.45f, -67.6f), new Vector3(1.4f, 0.9f, 0.8f), "Wood", 0x9A7148, true);
+            Block("Ticket desk", parent, new Vector3(-88.3f, 0.45f, -70f), new Vector3(1.4f, 0.9f, 0.8f), "Wood", 0x9A7148, true);
+            Block("Check-in desk", parent, new Vector3(-84.6f, 0.5f, -58.6f), new Vector3(0.8f, 1f, 2.4f), "Blue", 0x2F6690, true);
+            Shape(PrimitiveType.Cube, "Check-in sign", parent, OnGround(new Vector3(-88f, 0f, -59.5f)) + Vector3.up * 2.6f, new Vector3(0.12f, 0.9f, 3f), Glow("CoolGlow", Cool, 0.7f));
+            Light(OnGround(new Vector3(-87f, 0f, -58f)) + Vector3.up * 2.9f, Cool, 0.25f, 0.9f, 8f);
 
             // The terminal and its tower, far enough away to be mostly lights.
             var terminal = Group("Terminal", parent, OnGround(new Vector3(-84f, 0f, -215f)));
@@ -322,8 +355,8 @@ namespace Dunes.EditorTools
             for (int i = 0; i < 16000; i++)
             {
                 var at = new Vector3(Range(-97f, -66f), 0f, Range(-185f, -56f));
-                bool desk = (at - PeopleSpots[3]).magnitude < 4.5f;
-                bool plane = (at - new Vector3(-97f, 0f, -92f)).magnitude < 4f;
+                bool desk = (at - People[8].At).magnitude < 4.5f || (at - People[7].At).magnitude < 5f;
+                bool plane = (at - new Vector3(-97f, 0f, -92f)).magnitude < 7f;
                 if (desk || plane || Mathf.PerlinNoise(at.x * 0.12f + 9f, at.z * 0.12f + 400f) < 0.38f) continue;
                 at = OnGround(at);
                 float turn = Range(0f, Mathf.PI), height = Range(0.35f, 1.05f);
@@ -408,7 +441,6 @@ namespace Dunes.EditorTools
 
             Hut(parent.parent, new Vector3(-93f, 0f, 54.5f), new Vector3(2.6f, 2.6f, 2.6f), "Blue", 0x2F6690);
             LampPost(null, new Vector3(-88f, 0f, 53f));
-            Block("Blue bag", null, new Vector3(-95.3f, 0.32f, 55.2f), new Vector3(0.5f, 0.65f, 0.35f), "BagBlue", 0x3B82C4);
 
             // The little domed carousel beside the wheel in the photograph.
             var carousel = Group("Carousel", null, OnGround(new Vector3(-90f, 0f, 100f)));

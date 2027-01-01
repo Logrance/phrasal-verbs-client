@@ -1,16 +1,22 @@
 # Dunes of Arcachon
 
-The first level of the phrasal verb game, set at night. The player leaves a walled town based on
-Carcassonne, crosses the dune and comes down to an airfield and a big wheel on the shore. There are
-five short typed conversations on the way.
+A phrasal verb adventure, set at night in one connected world. The player has to find a way onto a
+plane and take off. Ten people help or pay them along the way, in short typed conversations.
 
-| Stop | Character | Verb | What the second line practises |
+| Stop | Character | Verb | What happens next |
 | --- | --- | --- | --- |
-| Town square | Hugo, food stall | pick up | pick **them** up |
-| Town gate | Ines, jacket stall | try on | try **it** on |
-| Crest | Malik, night flight guide | sign up (for) | no "for" without an activity |
-| Airfield | Camille, airfield desk | fill in | fill **it** in |
-| Big wheel | Lea, ticket hut | look for | look for **it**, never separated |
+| Dunes, by the ocean | Amelie, traveller | look forward to | |
+| Pine forest | Bastien, on stilts | turn on | You get a lantern, and the wild boar run from it |
+| Secret tavern | Hugo, keeper | get on | A tunnel under the dune to the beach |
+| Big wheel | Lea | look out for | A ride, and the hidden city lights up |
+| Hidden city | Ines, jacket stall | look for | You earn €10 |
+| Hidden city | Marcel, baker | pick up | You earn €15 |
+| Hidden city | Rosa, keeper of the square | clean up | You earn €15, and a cart to the airport |
+| Airport | Nadia, check-in | check in | |
+| Airport | Camille, ticket desk | fill in | You pay €40 for the ticket |
+| Airport | Malik, pilot | take off | You take off |
+
+Verbs that needed help come back at the end as key word transformations.
 
 ## Opening it
 

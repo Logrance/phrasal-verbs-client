@@ -8,6 +8,14 @@ namespace Dunes.Game
         public float degreesPerSecond = 4f;
         public Transform[] cabins;
 
+        /// <summary>The cabin nearest the ground, where people get on.</summary>
+        public Transform LowestCabin()
+        {
+            var lowest = cabins[0];
+            foreach (var cabin in cabins) if (cabin.position.y < lowest.position.y) lowest = cabin;
+            return lowest;
+        }
+
         void Update()
         {
             transform.Rotate(degreesPerSecond * Time.deltaTime, 0f, 0f, Space.Self);

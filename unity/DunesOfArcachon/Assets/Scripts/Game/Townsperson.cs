@@ -7,6 +7,7 @@ namespace Dunes.Game
     {
         public int index;
         public GameObject marker;
+        public Transform head;
 
         Vector3 markerHome;
 

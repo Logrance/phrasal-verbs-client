@@ -34,7 +34,7 @@ namespace Dunes.Language
         const string Break = "|";
         const int ParticleReach = 6;
 
-        static readonly HashSet<string> Particles = Set("up on in out for at off down over away after into back");
+        static readonly HashSet<string> Particles = Set("up on in out for at off down over away after into back forward");
         static readonly HashSet<string> ObjectPronouns = Set("it them him her me us you");
         static readonly HashSet<string> Modals = Set(
             "to can can't could couldn't will won't would should shall must may might i'll we'll you'll he'll she'll they'll " +
@@ -44,8 +44,9 @@ namespace Dunes.Language
         static readonly HashSet<string> Subjects = Set("i you we he she they");
         static readonly HashSet<string> Fillers = Set("just please also now quickly still really maybe probably only here");
         static readonly HashSet<string> BetweenModalAndVerb = Set(
-            "i you we he she they my your our friend friends the just please also now quickly still really maybe probably only");
+            "i you we he she they my your our friend friends plane flight the just please also now quickly still really maybe probably only");
         static readonly HashSet<string> Determiners = Set("the a an this that my your one ten night flight");
+        static readonly HashSet<string> BareVerbs = Set("fly go travel take leave see visit start meet get be ride have");
 
         public static CheckResult Check(string text, Turn turn, PhrasalVerb verb)
         {
@@ -99,6 +100,9 @@ namespace Dunes.Language
 
             var middle = t.GetRange(v + 1, p - v - 1);
             string next = p + 1 < t.Count ? t[p + 1] : Break;
+            // What follows the whole verb, after "for" or "to" if it has one.
+            int end = verb.Preposition != null && next == verb.Preposition ? p + 1 : p;
+            string after = end + 1 < t.Count ? t[end + 1] : Break;
             bool pronounInside = middle.Count == 1 && ObjectPronouns.Contains(middle[0]);
             bool nounInside = middle.Any(turn.Objects.Contains);
 
@@ -110,18 +114,22 @@ namespace Dunes.Language
             var form = CheckForm(t, v, verb);
             if (form != null) return form.Value;
 
-            if (verb.Preposition != null && Determiners.Contains(next))
-                return Fail(Verdict.MissingPreposition, "Before the activity you need one more word: \"" + verb.Name + " ___ " + next + "...\"");
+            if (verb.PrepositionAlways && end == p)
+                return Fail(Verdict.MissingPreposition, "This phrasal verb has three parts. You need one more small word after \"" + t[v] + " " + t[p] + "\".");
+            if (verb.Preposition != null && turn.Pronoun == null && Determiners.Contains(next))
+                return Fail(Verdict.MissingPreposition, "You need one more small word: \"" + verb.Name + " ___ " + next + "...\"");
+            if (verb.Preposition == "to" && BareVerbs.Contains(after))
+                return Fail(Verdict.NeedsIng, "This \"to\" is part of the phrasal verb, so the next verb needs -ing, as in \"looking forward to flying\".");
 
             if (turn.Pronoun != null)
             {
-                bool used = verb.Separable ? middle.Count == 1 && middle[0] == turn.Pronoun : next == turn.Pronoun;
+                bool used = verb.Separable ? middle.Count == 1 && middle[0] == turn.Pronoun : after == turn.Pronoun;
                 if (!used)
                     return Fail(Verdict.UsePronoun, "The phrasal verb is right. Now say it with \"" + turn.Pronoun + "\", because you both know what you're talking about.");
             }
             else if (turn.Objects.Length > 0)
             {
-                bool hasObject = pronounInside || ObjectPronouns.Contains(next) || t.Any(turn.Objects.Contains);
+                bool hasObject = pronounInside || ObjectPronouns.Contains(after) || t.Any(turn.Objects.Contains);
                 if (!hasObject)
                     return Fail(Verdict.MissingObject, "Good phrasal verb. Now say what you want to " + verb.Name + ".");
             }
@@ -150,8 +158,9 @@ namespace Dunes.Language
 
             if (word == verb.Base && Wanting.Contains(before))
                 return Fail(Verdict.MissingTo, "You need \"to\" between \"" + before + "\" and \"" + word + "\".");
-            if (word == verb.Base && BeForms.Contains(before))
-                return Fail(Verdict.NeedsIng, "After \"" + before + "\", use the -ing form: \"" + verb.Ing + "\".");
+            bool asked = Subjects.Contains(before) && BeForms.Contains(beforeThat); // "Are you look..."
+            if (word == verb.Base && (asked || BeForms.Contains(before)))
+                return Fail(Verdict.NeedsIng, "After \"" + (asked ? beforeThat + " " : "") + before + "\", use the -ing form: \"" + verb.Ing + "\".");
             if (word == verb.Ing && Subjects.Contains(before) && !BeForms.Contains(beforeThat))
                 return Fail(Verdict.MissingBe, "Before \"" + word + "\" you need a form of \"be\", as in \"I'm " + word + "\".");
             return null;

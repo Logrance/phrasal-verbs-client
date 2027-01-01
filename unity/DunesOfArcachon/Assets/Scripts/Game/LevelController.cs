@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Dunes.Language;
@@ -8,7 +9,7 @@ namespace Dunes.Game
     /// <summary>Runs the level: who to talk to next, the conversations, and the review at the end.</summary>
     public class LevelController : MonoBehaviour
     {
-        enum Stage { Intro, Walking, Talking, Closing, Summary, Practice, Finished }
+        enum Stage { Intro, Walking, Talking, Closing, Scene, Summary, Practice, Finished }
 
         class Record
         {
@@ -23,6 +24,17 @@ namespace Dunes.Game
         public PlayerWalker player;
         public Townsperson[] people;
         public NightLens lens;
+        public BigWheel wheel;
+        public Transform plane;
+        public GameObject lantern, cityLights;
+        public Vector3 beachArrival, wheelExit, airportArrival;
+
+        public bool HasLantern { get { return lantern.activeSelf; } }
+
+        int money;
+        float dark;
+        string caption = "";
+        Texture2D black;
 
         readonly Interaction[] script = DunesLevel.Interactions;
         Record[] records;
@@ -42,6 +54,9 @@ namespace Dunes.Game
         {
             records = script.Select(_ => new Record()).ToArray();
             player.Frozen = true;
+            lantern.SetActive(false);
+            cityLights.SetActive(false); // Until the player looks out for it from the wheel.
+            black = Fill(Color.black);
             ShowMarkers();
         }
 
@@ -62,8 +77,9 @@ namespace Dunes.Game
 
         void ShowMarkers()
         {
+            bool over = stage == Stage.Summary;
             for (int i = 0; i < people.Length; i++)
-                people[i].marker.SetActive(i == person && stage != Stage.Summary);
+                people[i].marker.SetActive(i == person && !over);
         }
 
         void StartWalking()
@@ -72,10 +88,9 @@ namespace Dunes.Game
             player.Frozen = false;
         }
 
-        void StopLevel()
+        void PlayAgain()
         {
-            enabled = false; // Stops OnGUI and Update; the player can walk freely.
-            player.Frozen = false;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(0);
         }
 
         void ShowHint()
@@ -88,9 +103,9 @@ namespace Dunes.Game
         {
             stage = Stage.Talking;
             player.Frozen = true;
-            player.Face(people[person].transform.position);
+            player.Face(people[person].head.position);
             people[person].LookAt(player.transform.position);
-            lens.subject = people[person].transform;
+            lens.subject = people[person].head;
             BeginTurn(0);
         }
 
@@ -122,17 +137,104 @@ namespace Dunes.Game
         {
             feedback = "";
             lens.subject = null;
-            if (person + 1 < script.Length)
+            money += Current.Money;
+            var then = Current.Then;
+            if (person + 1 < script.Length) person++;
+            switch (then)
             {
-                person++;
-                StartWalking();
-            }
-            else
-            {
-                stage = Stage.Summary;
-                practice = Enumerable.Range(0, script.Length).Where(i => records[i].NeedsPractice).ToList();
+                case StoryEvent.GetLantern: lantern.SetActive(true); break;
+                case StoryEvent.TunnelToBeach: StartCoroutine(Travel("You go down the cellar steps and under the dune...", beachArrival, 10f)); return;
+                case StoryEvent.CartToAirport: StartCoroutine(Travel("The cart rolls through the forest and down to the shore...", airportArrival, 200f)); return;
+                case StoryEvent.RideWheel: StartCoroutine(Ride()); return;
+                case StoryEvent.TakeOff: StartCoroutine(Fly()); return;
             }
             ShowMarkers();
+            StartWalking();
+        }
+
+        // ---------- Scenes ----------
+
+        IEnumerator Fade(float to)
+        {
+            while (!Mathf.Approximately(dark, to))
+            {
+                dark = Mathf.MoveTowards(dark, to, Time.deltaTime * 1.4f);
+                yield return null;
+            }
+        }
+
+        IEnumerator Travel(string words, Vector3 place, float heading)
+        {
+            stage = Stage.Scene;
+            caption = words;
+            yield return Fade(1f);
+            player.MoveTo(place);
+            player.Turn(heading, 0f);
+            yield return new WaitForSeconds(1.8f);
+            caption = "";
+            ShowMarkers();
+            StartWalking();
+            yield return Fade(0f);
+        }
+
+        IEnumerator Ride()
+        {
+            stage = Stage.Scene;
+            yield return Fade(1f);
+            float usual = wheel.degreesPerSecond;
+            wheel.degreesPerSecond = 11f;
+            var cabin = wheel.LowestCabin();
+            player.Seated = true;
+            player.Frozen = false;
+            player.Turn(90f, 8f); // East, over the dune.
+            float turned = 0f;
+            while (turned < 360f)
+            {
+                dark = Mathf.MoveTowards(dark, 0f, Time.deltaTime);
+                turned += wheel.degreesPerSecond * Time.deltaTime;
+                // Leaning out on the landward side, clear of the rim.
+                player.MoveTo(cabin.position + new Vector3(1.9f, -2.1f, 0f));
+                if (turned > 150f && !cityLights.activeSelf) cityLights.SetActive(true);
+                caption = turned < 120f ? "Look east, over the dune and the forest..."
+                    : turned > 150f && turned < 300f ? "There it is! The hidden city." : "";
+                yield return null;
+            }
+            yield return Fade(1f);
+            wheel.degreesPerSecond = usual;
+            player.Seated = false;
+            player.MoveTo(wheelExit);
+            player.Turn(90f, 0f);
+            caption = "";
+            ShowMarkers();
+            StartWalking();
+            yield return Fade(0f);
+        }
+
+        IEnumerator Fly()
+        {
+            stage = Stage.Scene;
+            yield return Fade(1f);
+            player.Seated = true;
+            var runway = new Vector3(-106f, plane.position.y, -72f);
+            for (float t = 0f; t < 17f; t += Time.deltaTime)
+            {
+                dark = t < 14.5f ? Mathf.MoveTowards(dark, 0f, Time.deltaTime) : Mathf.MoveTowards(dark, 1f, Time.deltaTime * 0.5f);
+                float rolled = 2f * t + 2.1f * t * t, air = Mathf.Max(0f, rolled - 190f);
+                float height = 0.19f * air * Mathf.Clamp01(air / 90f);
+                plane.position = runway + new Vector3(0f, height, -rolled);
+                plane.rotation = Quaternion.Euler(-11f * Mathf.Clamp01(air / 60f), 180f, 0f);
+                player.MoveTo(plane.position + new Vector3(3f, 1.2f, 13f));
+                player.Turn(188f, 5f - 9f * Mathf.Clamp01(air / 120f));
+                lens.walkingFocus = 13f;
+                yield return null;
+            }
+            yield return Fade(1f);
+            caption = "";
+            stage = Stage.Summary;
+            practice = Enumerable.Range(0, script.Length).Where(i => records[i].NeedsPractice).ToList();
+            ShowMarkers();
+            player.Frozen = true;
+            yield return Fade(0.75f);
         }
 
         void BeginPractice(int index)
@@ -164,6 +266,17 @@ namespace Dunes.Game
             if (panel == null || styledFor != unit) MakeStyles();
             float width = Screen.width / unit;
 
+            if (dark > 0f)
+            {
+                GUI.color = new Color(1f, 1f, 1f, dark);
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), black);
+                GUI.color = Color.white;
+            }
+            if (caption != "")
+            {
+                var words = new GUIStyle(body) { alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
+                GUI.Label(new Rect(0f, 590f * unit, Screen.width, 60f * unit), caption, words);
+            }
             switch (stage)
             {
                 case Stage.Intro: DrawIntro(width); break;
@@ -179,8 +292,8 @@ namespace Dunes.Game
         void DrawIntro(float width)
         {
             Begin(width, 620f, 330f, 0.5f);
-            GUILayout.Label("The Dunes of Arcachon", title);
-            GUILayout.Label("It's nine in the evening. Leave the old town, cross the dune and go down to the lights on the shore. Five people on the way will talk to you, and each conversation practises one phrasal verb.", body);
+            GUILayout.Label("Take off", title);
+            GUILayout.Label("Night on the Dunes of Arcachon. You want to get on a plane and fly away, but first you need a ticket, and you have no money. Ten people can help you, if you find the right phrasal verbs.", body);
             GUILayout.Label("Walk with WASD or the arrow keys, look with the mouse, and hold Shift to run. Follow the yellow markers.", small);
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("Start walking", button)) clicked = StartWalking;
@@ -197,6 +310,10 @@ namespace Dunes.Game
             GUI.Box(box, GUIContent.none, panel);
             var centred = new GUIStyle(body) { alignment = TextAnchor.MiddleCenter };
             GUI.Label(box, text, centred);
+            if (money == 0) return;
+            var purse = new Rect((width - 190f) * unit, 24f * unit, 166f * unit, 46f * unit);
+            GUI.Box(purse, GUIContent.none, panel);
+            GUI.Label(purse, "\u20AC" + money + " of \u20AC" + DunesLevel.TicketPrice, centred);
         }
 
         void DrawTalking(float width)
@@ -242,13 +359,13 @@ namespace Dunes.Game
 
         void DrawSummary(float width)
         {
-            Begin(width, 760f, 480f, 0.5f);
-            GUILayout.Label("You crossed the dune", title);
+            Begin(width, 860f, 660f, 0.5f);
+            GUILayout.Label("You took off!", title);
             for (int i = 0; i < script.Length; i++)
             {
                 string how = records[i].NeedsPractice ? "worth another look"
                     : records[i].Mistakes + records[i].Hints == 0 ? "first time, no help" : "got there with a little help";
-                GUILayout.Label(script[i].Verb.Name + ": " + script[i].Verb.Meaning + "  (" + how + ")", body);
+                GUILayout.Label(script[i].Verb.Name + ": " + script[i].Verb.Meaning + "  (" + how + ")", small);
             }
             GUILayout.FlexibleSpace();
             string label = practice.Count == 0 ? "Finish" : "Practise " + practice.Count + (practice.Count == 1 ? " verb again" : " verbs again");
@@ -278,9 +395,9 @@ namespace Dunes.Game
         {
             Begin(width, 620f, 240f, 0.5f);
             GUILayout.Label("Level complete", title);
-            GUILayout.Label("You can pick up, try on, sign up, fill in and look for. Enjoy the view.", body);
+            GUILayout.Label("You found your way from the dunes to the sky, one phrasal verb at a time.", body);
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("Keep exploring", button)) clicked = StopLevel;
+            if (GUILayout.Button("Play again", button)) clicked = PlayAgain;
             End();
         }
 

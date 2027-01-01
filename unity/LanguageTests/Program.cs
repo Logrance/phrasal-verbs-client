@@ -19,56 +19,85 @@ foreach (var it in DunesLevel.Interactions)
         Expect(AnswerChecker.CheckTransformation(answer.ToUpperInvariant() + ".", it.Review), "review: " + answer);
 }
 
-// Fill in
-Say(3, 0, "", Verdict.Empty);
-Say(3, 0, "Should I fill the form in now?", Verdict.Correct);
-Say(3, 0, "Do I have to fill it in now?", Verdict.Correct);
-Say(3, 0, "Do I need to fill out the form?", Verdict.Correct);
-Say(3, 0, "Do I need to fill up the form?", Verdict.WrongParticle);
-Say(3, 0, "Do I need to fill the form?", Verdict.MissingParticle);
-Say(3, 0, "Do I need to complete the form?", Verdict.UsedSynonym);
-Say(3, 0, "Hello there", Verdict.NoVerb);
-Say(3, 0, "Do I need to filled in the form?", Verdict.NeedsBaseForm);
-Say(3, 0, "Do I need fill in the form?", Verdict.MissingTo);
-Say(3, 0, "Do I need to fill in now?", Verdict.MissingObject);
-Say(3, 1, "I\u2019ve got one, I\u2019ll fill it in now", Verdict.Correct);
-Say(3, 1, "I'll fill in it now", Verdict.PronounOrder);
-Say(3, 1, "I'll fill in the form now", Verdict.UsePronoun);
+// Look forward to
+Say(0, 0, "", Verdict.Empty);
+Say(0, 0, "I'm really looking forward to flying!", Verdict.Correct);
+Say(0, 0, "I look forward to it", Verdict.Correct);
+Say(0, 0, "I'm looking forward to fly", Verdict.NeedsIng);
+Say(0, 0, "I'm looking forward the adventure", Verdict.MissingPreposition);
+Say(0, 0, "I'm look forward to the adventure", Verdict.NeedsIng);
+Say(0, 0, "I'm looking for the adventure", Verdict.WrongParticle);
+Say(0, 0, "I'm very excited", Verdict.UsedSynonym);
+Say(0, 1, "No, I'm looking forward it", Verdict.MissingPreposition);
+Say(0, 1, "Not at all, I'm looking forward to it", Verdict.Correct);
 
-// Pick up
-Say(0, 0, "I ordered some sandwiches. I'm here to pick them up.", Verdict.Correct);
-Say(0, 0, "I'd like to pick my order up please", Verdict.Correct);
-Say(0, 0, "I'm picking up my lunch", Verdict.Correct);
-Say(0, 0, "I want to picking up my sandwiches", Verdict.NeedsBaseForm);
-Say(0, 0, "I'm pick up my sandwiches", Verdict.NeedsIng);
-Say(0, 0, "I don't want to pick up my sandwiches", Verdict.Negative);
-Say(0, 0, "I'm here to collect my sandwiches", Verdict.UsedSynonym);
-Say(0, 1, "OK, I will pick up them in five minutes", Verdict.PronounOrder);
-Say(0, 1, "I'll come back and pick them up in five minutes", Verdict.Correct);
+// Turn on
+Say(1, 0, "Could you turn the lantern on for me?", Verdict.Correct);
+Say(1, 0, "Can you turn off the lantern?", Verdict.WrongParticle);
+Say(1, 1, "OK, I'll turn on it", Verdict.PronounOrder);
+Say(1, 1, "Yes, I will turn it on", Verdict.Correct);
 
-// Try on
-Say(1, 0, "Can I try this on first?", Verdict.Correct);
-Say(1, 0, "Could I try the jacket on?", Verdict.Correct);
-Say(1, 0, "Can I try the jacket?", Verdict.MissingParticle);
-Say(1, 1, "Thank you, I'll try on it", Verdict.PronounOrder);
-Say(1, 1, "Thanks, let me try it on", Verdict.Correct);
+// Get on
+Say(2, 0, "I'd like to get on the wheel please", Verdict.Correct);
+Say(2, 0, "I want get on the wheel", Verdict.MissingTo);
+Say(2, 0, "I want to get in the wheel", Verdict.WrongParticle);
+Say(2, 0, "I want to ride the big wheel", Verdict.UsedSynonym);
+Say(2, 1, "I've got no money, but I can wash the glasses. Can I get on then?", Verdict.Correct);
+Say(2, 1, "If I wash the glasses, can I getting on?", Verdict.NeedsBaseForm);
 
-// Sign up
-Say(2, 0, "I want to sign up for it!", Verdict.Correct);
-Say(2, 0, "I'd like to sign up the flight", Verdict.MissingPreposition);
-Say(2, 0, "I'd like to sign in for the flight", Verdict.WrongParticle);
-Say(2, 0, "I'd like to sign up", Verdict.MissingObject);
-Say(2, 1, "Could my friend sign up as well?", Verdict.Correct);
-Say(2, 1, "Can my friend signs up too?", Verdict.NeedsBaseForm);
+// Look out for
+Say(3, 0, "OK, I will look out for its lights", Verdict.Correct);
+Say(3, 0, "I'll look for the hidden city", Verdict.WrongParticle);
+Say(3, 0, "I'll look out the hidden city", Verdict.MissingPreposition);
+Say(3, 1, "I'll look out it for", Verdict.MissingPreposition);
+Say(3, 1, "Sure, I'll look out for it", Verdict.Correct);
 
 // Look for
-Say(4, 0, "I looking for my bag", Verdict.MissingBe);
-Say(4, 0, "I'm look for my bag", Verdict.NeedsIng);
-Say(4, 0, "I am looking at my bag", Verdict.WrongParticle);
-Say(4, 0, "No, I can't find my bag. I've been looking for it.", Verdict.Correct);
-Say(4, 1, "Can you help me look it for?", Verdict.CannotSeparate);
-Say(4, 1, "I can't find it, can you help me to look for it?", Verdict.Correct);
-Say(4, 1, "Can you help me look for my bag?", Verdict.UsePronoun);
+Say(4, 0, "Are you looking for something?", Verdict.Correct);
+Say(4, 0, "What are you look for?", Verdict.NeedsIng);
+Say(4, 1, "Can I help you look it for?", Verdict.CannotSeparate);
+Say(4, 1, "I can look for your bag", Verdict.UsePronoun);
+
+// Pick up
+Say(5, 0, "I can pick the boxes up", Verdict.Correct);
+Say(5, 0, "I can picking up the boxes", Verdict.NeedsBaseForm);
+Say(5, 0, "I don't want to pick up the boxes", Verdict.Negative);
+Say(5, 0, "I can pick the boxes", Verdict.MissingParticle);
+Say(5, 1, "I'll pick up them now", Verdict.PronounOrder);
+
+// Clean up
+Say(6, 0, "Shall I clean up this mess?", Verdict.Correct);
+Say(6, 0, "I can clean up", Verdict.MissingObject);
+Say(6, 1, "I'll clean up it now", Verdict.PronounOrder);
+
+// Check in
+Say(7, 0, "I want to check in for the last flight", Verdict.Correct);
+Say(7, 0, "I'd like to check in the flight", Verdict.MissingPreposition);
+Say(7, 1, "Could I check it in, please?", Verdict.Correct);
+Say(7, 1, "Can I check in it?", Verdict.PronounOrder);
+Say(7, 1, "Can I check in my bag?", Verdict.UsePronoun);
+
+// Fill in
+Say(8, 0, "Should I fill the form in now?", Verdict.Correct);
+Say(8, 0, "Do I need to fill out the form?", Verdict.Correct);
+Say(8, 0, "Do I need to fill up the form?", Verdict.WrongParticle);
+Say(8, 0, "Hello there", Verdict.NoVerb);
+Say(8, 1, "I\u2019ve got one, I\u2019ll fill it in now", Verdict.Correct);
+Say(8, 1, "I'll fill in it now", Verdict.PronounOrder);
+
+// Take off
+Say(9, 0, "When does the plane take off?", Verdict.Correct);
+Say(9, 0, "When does the plane takes off?", Verdict.NeedsBaseForm);
+Say(9, 0, "What time does the plane leave?", Verdict.UsedSynonym);
+Say(9, 1, "Yes, I'm ready to take off!", Verdict.Correct);
+
+int earned = 0;
+foreach (var it in DunesLevel.Interactions)
+{
+    earned += it.Money;
+    Expect(earned >= 0, "the player can always pay: " + it.Name);
+}
+Expect(earned == 0, "the jobs pay for exactly one ticket");
 
 // The whole route must be walkable: the player's slope limit is 55 degrees.
 float steepest = 0, steepestX = 0, steepestZ = 0;
