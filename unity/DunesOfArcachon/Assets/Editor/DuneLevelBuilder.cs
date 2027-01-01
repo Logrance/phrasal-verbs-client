@@ -29,7 +29,7 @@ namespace Dunes.EditorTools
         static readonly float[] Facing = { 110f, 40f, 130f, 130f, 110f };
         static readonly Color[] Shirts =
         {
-            Rgb(0x2F6690), Rgb(0xE76F51), Rgb(0x8E5BA6), Rgb(0xF2B134), Rgb(0xD62839)
+            Rgb(0x2F6690), Rgb(0x2A9D8F), Rgb(0x8E5BA6), Rgb(0xF2B134), Rgb(0xD62839)
         };
 
         static Dictionary<string, Material> materials;
@@ -97,6 +97,7 @@ namespace Dunes.EditorTools
             Shot("1-car-park", new Vector3(116f, 0f, -3f), new Vector3(90f, 4f, 3f), 1.7f);
             Shot("2-snack-bar", new Vector3(87f, 0f, 2f), new Vector3(74f, 4f, -7f), 1.7f);
             Shot("3-steps", new Vector3(69f, 0f, -1f), new Vector3(40f, 12f, 1f), 1.7f);
+            Shot("4-top-steps", new Vector3(14f, 0f, -4f), new Vector3(3f, 29f, 1f), 1.7f);
             Shot("4-crest", new Vector3(3f, 0f, -4f), new Vector3(-50f, 20f, 30f), 1.7f);
             Shot("5-beach", new Vector3(-92f, 0f, -2f), new Vector3(-116f, 2f, 9f), 1.7f);
             Shot("6-overview", new Vector3(-150f, 0f, -120f), new Vector3(0f, 12f, 20f), 60f);
@@ -136,20 +137,20 @@ namespace Dunes.EditorTools
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = Rgb(0xFFE3B8);
-            sun.intensity = 0.85f;
+            sun.intensity = 0.8f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.7f;
-            sun.shadowBias = 0.02f;
-            sun.shadowNormalBias = 0.2f;
-            // Late afternoon sun over the sea, in the south-west.
-            sun.transform.rotation = Quaternion.Euler(34f, 60f, 0f);
+            sun.shadowBias = 0.05f;
+            sun.shadowNormalBias = 0.4f;
+            // Afternoon sun over the sea, in the south-west. Any lower and the car park side goes dark.
+            sun.transform.rotation = Quaternion.Euler(50f, 60f, 0f);
 
             RenderSettings.sun = sun;
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Rgb(0x56676F);
-            RenderSettings.ambientEquatorColor = Rgb(0x625A4D);
-            RenderSettings.ambientGroundColor = Rgb(0x453D31);
+            RenderSettings.ambientSkyColor = Rgb(0x68797F);
+            RenderSettings.ambientEquatorColor = Rgb(0x80755F);
+            RenderSettings.ambientGroundColor = Rgb(0x5E5443);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = Rgb(0xBFDDE6);
@@ -217,7 +218,7 @@ namespace Dunes.EditorTools
                     var woods = Color.Lerp(floor, moss, Mathf.SmoothStep(0f, 1f, broad * 1.6f - 0.45f + 0.5f * (fine - 0.5f)));
                     float edge = 5f * (broad - 0.5f) + 2.5f * (fine - 0.5f);
                     float intoWoods = Mathf.SmoothStep(0f, 1f, (x - 58f + edge) / 7f);
-                    float offPath = x > 135f ? 1f : Mathf.SmoothStep(0f, 1f, (Mathf.Abs(z) - 2.8f + edge * 0.5f) / 3f);
+                    float offPath = Mathf.SmoothStep(0f, 1f, Mathf.Max((Mathf.Abs(z) - 2.8f + edge * 0.5f) / 3f, (x - 122f) / 6f));
                     pixels[j * w + i] = Color.Lerp(colour, woods, intoWoods * offPath);
                 }
             var texture = new Texture2D(w, h, TextureFormat.RGB24, true) { name = "Ground", wrapMode = TextureWrapMode.Clamp, anisoLevel = 8 };
@@ -257,6 +258,10 @@ namespace Dunes.EditorTools
                 spots.Add(p);
             }
             foreach (var spot in spots) Pine(parent, OnGround(spot), Range(0.8f, 1.35f));
+
+            // Distant treetops, so that no bare horizon shows between the trunks.
+            for (float z = -480f; z <= 480f; z += 32f)
+                Shape(PrimitiveType.Sphere, "Far trees", parent, new Vector3(285f + Range(-8f, 8f), 4f, z), new Vector3(40f, Range(26f, 36f), 58f), Paint("PineDark", Rgb(0x3F6B4A)));
         }
 
         // Maritime pines: a tall bare trunk with a flat, wide crown.
@@ -305,7 +310,7 @@ namespace Dunes.EditorTools
         {
             var parent = Group("Snack bar");
             Hut(parent, new Vector3(76f, 0f, -10f), new Vector3(6f, 3f, 4f), "Terracotta", 0xE07A5F);
-            Block("Counter", parent, new Vector3(76f, 0.55f, -5.5f), new Vector3(5f, 1.1f, 0.7f), "Wood", 0x9A7148, true);
+            Block("Counter", parent, new Vector3(76f, 0.45f, -5.5f), new Vector3(5f, 0.9f, 0.7f), "Wood", 0x9A7148, true);
             for (int i = 0; i < 3; i++)
             {
                 var at = OnGround(new Vector3(82f - 1.5f * i, 0f, 6.5f + 3f * (i % 2)));
@@ -397,9 +402,9 @@ namespace Dunes.EditorTools
             Parasol(parent, new Vector3(-104f, 0f, -14f), "Yellow", 0xF2B134);
             Parasol(parent, new Vector3(-109f, 0f, -24f), "Red", 0xD62839);
             Parasol(parent, new Vector3(-101f, 0f, 30f), "Blue", 0x2F6690);
-            Block("Towel", parent, new Vector3(-104f, 0.04f, -12f), new Vector3(2f, 0.05f, 1f), "Terracotta", 0xE07A5F);
-            Block("Towel", parent, new Vector3(-109f, 0.04f, -22f), new Vector3(2f, 0.05f, 1f), "Flag5B8E7D", 0x5B8E7D);
-            Block("Towel", parent, new Vector3(-101f, 0.04f, 28f), new Vector3(2f, 0.05f, 1f), "White", 0xF5F1E8);
+            Block("Towel", parent, new Vector3(-104f, -0.02f, -12f), new Vector3(2f, 0.2f, 1f), "Terracotta", 0xE07A5F);
+            Block("Towel", parent, new Vector3(-109f, -0.02f, -22f), new Vector3(2f, 0.2f, 1f), "Flag5B8E7D", 0x5B8E7D);
+            Block("Towel", parent, new Vector3(-101f, -0.02f, 28f), new Vector3(2f, 0.2f, 1f), "White", 0xF5F1E8);
         }
 
         static void Edges()
