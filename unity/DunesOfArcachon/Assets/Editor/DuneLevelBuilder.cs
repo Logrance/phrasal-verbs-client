@@ -122,12 +122,22 @@ namespace Dunes.EditorTools
             Debug.Log("Dunes: built " + ScenePath);
         }
 
-        /// <summary>Builds the scene the first time the project is opened.</summary>
+        /// <summary>
+        /// Unity starts a project it hasn't opened before with an empty scene, where Play shows
+        /// nothing. This opens the level instead, and builds it if it isn't there yet.
+        /// </summary>
         [InitializeOnLoadMethod]
-        static void BuildOnFirstOpen()
+        static void OpenLevelAtStart()
         {
-            if (Application.isBatchMode || File.Exists(ScenePath)) return;
-            EditorApplication.delayCall += () => { if (!File.Exists(ScenePath)) Build(); };
+            if (Application.isBatchMode || SessionState.GetBool("DunesOpened", false)) return;
+            EditorApplication.delayCall += () =>
+            {
+                SessionState.SetBool("DunesOpened", true);
+                var open = EditorSceneManager.GetActiveScene();
+                if (EditorApplication.isPlayingOrWillChangePlaymode || open.path != "" || open.isDirty) return;
+                if (File.Exists(ScenePath)) EditorSceneManager.OpenScene(ScenePath);
+                else Build();
+            };
         }
 
         /// <summary>Saves pictures of each stop to Previews/. Needs graphics, so don't pass -nographics.</summary>
