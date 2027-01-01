@@ -9,7 +9,7 @@ namespace Dunes.World
     /// </summary>
     public static class DuneShape
     {
-        public const float CrestHeight = 30f, ForestFloor = 2f, StepsBottomX = 55f, Shoreline = -124f;
+        public const float CrestHeight = 30f, ForestFloor = 2f, StepsBottomX = 55f, GridStep = 4f;
 
         public static float Height(float x, float z)
         {
@@ -25,6 +25,19 @@ namespace Dunes.World
                 return Mix(crest, 0.5f, down) + ripples;
             }
             return Mix(0.5f, -4f, Smooth((-x - 120f) / 50f));
+        }
+
+        /// <summary>
+        /// The height of the ground mesh, which is flat between grid points. Use this to stand
+        /// things on the ground; Height alone can be 10 cm off on the curved parts.
+        /// </summary>
+        public static float MeshHeight(float x, float z)
+        {
+            float west = (float)Math.Floor(x / GridStep) * GridStep, south = (float)Math.Floor(z / GridStep) * GridStep;
+            float u = (x - west) / GridStep, v = (z - south) / GridStep;
+            float a = Height(west, south), b = Height(west + GridStep, south);
+            float d = Height(west, south + GridStep), e = Height(west + GridStep, south + GridStep);
+            return u + v <= 1f ? a + u * (b - a) + v * (d - a) : e + (1f - u) * (d - e) + (1f - v) * (b - e);
         }
 
         static float Mix(float a, float b, float t) { return a + (b - a) * t; }

@@ -80,6 +80,7 @@ for (float z = -120; z <= 120; z += 2)
     }
 double degrees = Math.Atan(steepest) * 180 / Math.PI;
 Expect(degrees < 50, $"steepest slope is {degrees:0} degrees at z = {steepestZ}");
+Expect(Math.Abs(DuneShape.MeshHeight(8, 4) - DuneShape.Height(8, 4)) < 0.001f, "the mesh height matches at a grid point");
 Expect(DuneShape.Height(-106, 8) > 0.3f, "the lifeguard stands above the sea");
 
 Console.WriteLine($"{run - failed} of {run} passed. Steepest slope {degrees:0} degrees.");
