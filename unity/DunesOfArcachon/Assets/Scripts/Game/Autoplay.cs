@@ -7,7 +7,7 @@ namespace Dunes.Game
 {
     /// <summary>
     /// Plays the whole story by itself, to test a build. Start the app with "-autoplay FOLDER": it
-    /// visits everyone in turn, types one wrong answer and then the right ones, saves screenshots
+    /// runs the whole route to everyone in turn, types one wrong answer and then the right ones, saves screenshots
     /// in the folder, and quits. Without that argument it does nothing.
     /// </summary>
     [RequireComponent(typeof(LevelController))]
@@ -35,9 +35,20 @@ namespace Dunes.Game
                 yield return new WaitUntil(() => level.CanWalk);
                 yield return new WaitForSeconds(1.2f);
                 yield return Shoot("before-" + name);
-                level.StandNear(i);
-                yield return null;
-                if (!level.NextIsInReach) Debug.LogError("Autoplay: cannot reach " + name);
+                float started = Time.time;
+                while (!level.NextIsInReach && Time.time - started < 90f)
+                {
+                    level.player.RunTowards(level.NextPlace());
+                    yield return null;
+                }
+                if (level.NextIsInReach) Debug.Log("Autoplay: reached " + name + " in " + (Time.time - started).ToString("0") + " s");
+                else
+                {
+                    Debug.LogError("Autoplay: stuck at " + level.player.transform.position + " on the way to " + name);
+                    yield return Shoot("stuck-" + name);
+                    level.StandNear(i);
+                    yield return null;
+                }
                 level.StartTalking();
                 yield return new WaitForSeconds(2f);
                 level.Type("hello");

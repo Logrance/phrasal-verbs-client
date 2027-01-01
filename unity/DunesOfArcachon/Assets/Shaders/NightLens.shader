@@ -55,9 +55,9 @@ Shader "Hidden/Dunes/NightLens"
                 float weights = 0;
                 // A different start angle for each pixel turns the pattern of samples into fine grain.
                 float angle = 6.2832 * frac(52.9829 * frac(dot(floor(i.uv * _ScreenParams.xy * 0.5), float2(0.06711, 0.00584))));
-                for (int k = 0; k < 40; k++)
+                for (int k = 0; k < 64; k++)
                 {
-                    float r = sqrt((k + 0.5) / 40) * _LensBlur;
+                    float r = sqrt((k + 0.5) / 64) * _LensBlur;
                     float2 uv = i.uv + float2(cos(angle) * aspect, sin(angle)) * r;
                     float depth = Eye(uv);
                     // A sample only spreads as far as its own blur, so sharp people don't smear.

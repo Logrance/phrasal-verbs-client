@@ -89,13 +89,13 @@ Shader "Dunes/BokehLights"
             float4 frag(v2f i) : SV_Target
             {
                 float d = length(i.corner);
-                float edge = max(fwidth(d) * 1.5, 0.2);
+                float edge = max(fwidth(d) * 1.5, 0.3);
                 float disc = (1 - smoothstep(1 - edge, 1, d)) * (0.7 + 0.45 * d * d * d);
                 float glow = saturate(1 - d);
                 glow = glow * glow * glow * 1.6;
-                // Something close and sharp, such as a face, covers the part of a disc that falls on it.
+                // Only a face in a conversation covers part of a disc. Anything further away would slice it.
                 float scene = LinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, i.screen.xy / i.screen.z));
-                float clear = smoothstep(0.25, 0.4, scene / i.screen.w);
+                float clear = lerp(1, max(smoothstep(4.6, 5.2, scene), step(i.screen.w, scene + 1)), _LensNear);
                 return float4(clear * i.colour * lerp(glow, disc, smoothstep(0.35, 0.8, i.blurred)), 0);
             }
             ENDCG

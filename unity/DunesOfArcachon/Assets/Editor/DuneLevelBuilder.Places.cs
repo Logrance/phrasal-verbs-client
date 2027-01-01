@@ -144,7 +144,7 @@ namespace Dunes.EditorTools
             {
                 var at = new Vector3(-2.3f, 3.2f, z);
                 Shape(PrimitiveType.Sphere, "Lantern", gate, at, new Vector3(0.3f, 0.45f, 0.3f), Glow("LampGlow", Amber, 2f));
-                Light(gate.position + at, Amber, 0.4f, 1.1f, 10f);
+                Light(gate.position + at, Amber, 0.4f, 0.9f, 7f);
             }
         }
 
@@ -502,21 +502,32 @@ namespace Dunes.EditorTools
 
         // ---------- The city on the horizon ----------
 
+        static Transform farCity;
+
         static void CityLights()
         {
+            farCity = Group("Far city");
             // Behind the airfield, thick and close; across the bay, thinner.
             for (int i = 0; i < 300; i++)
-                City(new Vector3(Range(-520f, 420f), Range(1f, 1f + 26f * Mathf.Pow(Range(0f, 1f), 3f)), Range(-1000f, -560f)), 1.1f);
+                City(new Vector3(Range(-540f, 420f), Range(1f, 1f + 26f * Mathf.Pow(Range(0f, 1f), 3f)), Range(-1000f, -580f)), 1.1f);
             for (int i = 0; i < 260; i++)
                 City(new Vector3(Range(-1500f, -1050f), Range(2f, 2f + 22f * Mathf.Pow(Range(0f, 1f), 3f)), Range(-1100f, 1100f)), 1.6f);
             for (int i = 0; i < 120; i++)
-                City(new Vector3(Range(-700f, 300f), Range(1f, 14f), Range(620f, 1000f)), 1.1f);
+                City(new Vector3(Range(-120f, 460f), Range(1f, 14f), Range(620f, 1000f)), 1.1f);
         }
 
         static void City(Vector3 at, float size)
         {
             int kind = random.Next(20);
             var colour = kind < 10 ? Amber : kind < 16 ? White : kind < 18 ? Cool : kind == 18 ? Red : Green;
+            if (at.y > 5f)
+            {
+                // A dark building behind each high light, so that none of them hangs in the air.
+                var away = new Vector3(at.x, 0f, at.z).normalized;
+                float height = at.y + Range(1f, 5f), width = Range(12f, 24f);
+                var block = Shape(PrimitiveType.Cube, "Far building", farCity, at + away * (width * 0.75f + 2f), new Vector3(width, height, width), Paint("FarLand", Rgb(0x2C2E2A)));
+                block.transform.localPosition = new Vector3(block.transform.localPosition.x, height / 2f, block.transform.localPosition.z);
+            }
             Light(at, colour, size * Range(0.6f, 1.2f), Range(0.2f, 0.8f));
         }
     }

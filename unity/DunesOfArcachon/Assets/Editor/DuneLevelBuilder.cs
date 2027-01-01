@@ -103,6 +103,14 @@ namespace Dunes.EditorTools
             level.wheel = GameObject.Find("Turning part").GetComponent<BigWheel>();
             level.plane = GameObject.Find("Night flight").transform;
             level.beachArrival = OnGround(new Vector3(-84f, 0f, 42f)) + Vector3.up * 0.1f;
+            var none = new Vector3[0];
+            var overTheDune = new[] { new Vector3(-3f, 0f, -3f), new Vector3(56f, 0f, 0f), new Vector3(165f, 0f, 0f), new Vector3(187f, 0f, 0f) };
+            var routes = new[]
+            {
+                none, new[] { new Vector3(3f, 0f, 0f), new Vector3(56f, 0f, 0f) }, Trail, none, overTheDune,
+                new[] { new Vector3(222f, 0f, -3f) }, none, none, new[] { new Vector3(-88f, 0f, -53f), new Vector3(-93f, 0f, -62f) }, none
+            };
+            level.routes = Array.ConvertAll(routes, points => new LevelController.Route { points = points });
             level.wheelExit = OnGround(new Vector3(-86f, 0f, 62f)) + Vector3.up * 0.1f;
             level.airportArrival = OnGround(new Vector3(-78f, 0f, -50f)) + Vector3.up * 0.1f;
             Boars(level);
@@ -179,6 +187,7 @@ namespace Dunes.EditorTools
                 lens.focus = Vector3.Distance(camera.transform.position, at);
                 lens.blur = lens.talkingBlur;
                 lens.near = 1f;
+                lantern.GetComponent<Light>().intensity = 0.25f;
                 camera.fieldOfView = lens.talkingView;
             }
             var target = new RenderTexture(1600, 900, 24);
@@ -200,7 +209,7 @@ namespace Dunes.EditorTools
             var moon = new GameObject("Moon").AddComponent<Light>();
             moon.type = LightType.Directional;
             moon.color = Rgb(0xB8C4E0);
-            moon.intensity = 0.16f;
+            moon.intensity = 0.22f;
             moon.shadows = LightShadows.Soft;
             moon.shadowStrength = 0.6f;
             moon.transform.rotation = Quaternion.Euler(42f, 60f, 0f);
@@ -299,13 +308,15 @@ namespace Dunes.EditorTools
         {
             var parent = Group("Sea");
             Shape(PrimitiveType.Cube, "Water", parent, new Vector3(-1120f, -0.5f, 0f), new Vector3(2000f, 1f, 3000f), Paint("Water", Rgb(0x15414C), 0.8f));
-            Shape(PrimitiveType.Cube, "Shallows", parent, new Vector3(-142f, -0.46f, 0f), new Vector3(44f, 1f, 3000f), Paint("Shallows", Rgb(0x2B6A70), 0.7f));
+            Shape(PrimitiveType.Cube, "Shallows", parent, new Vector3(-142f, -0.46f, 0f), new Vector3(44f, 1f, 3000f), Paint("Shallows", Rgb(0x1B4B55), 0.8f));
             Shape(PrimitiveType.Sphere, "Sandbank", parent, new Vector3(-430f, 0f, 60f), new Vector3(120f, 5f, 420f), Paint("Sand", Rgb(0xEBCF9A)));
             // Dark land beyond the edge of the modelled ground, for the city lights to stand on.
             var land = Paint("FarLand", Rgb(0x2C2E2A));
             Shape(PrimitiveType.Cube, "Far land", parent, new Vector3(1440f, -3f, 0f), new Vector3(1900f, 9f, 5000f), land);
             foreach (float z in new[] { -1490f, 1490f })
-                Shape(PrimitiveType.Cube, "Far land", parent, new Vector3(190f, -4f, z), new Vector3(620f, 9f, 2000f), land);
+                Shape(PrimitiveType.Cube, "Far land", parent, new Vector3(180f, -4f, z), new Vector3(640f, 9f, 2000f), land);
+            Shape(PrimitiveType.Cube, "Far land", parent, new Vector3(-350f, -4f, -1560f), new Vector3(440f, 9f, 2000f), land);
+            Shape(PrimitiveType.Cube, "Far land", parent, new Vector3(-1400f, -3f, 0f), new Vector3(740f, 9f, 2600f), land);
             for (int i = 0; i < 4; i++)
             {
                 var boat = Group("Boat " + (i + 1), parent, new Vector3(-210f - 32f * i, 0f, -70f + 55f * i));
@@ -360,7 +371,7 @@ namespace Dunes.EditorTools
             for (float x = 54f; x > 3f; x -= 4.2f)
                 foreach (float z in new[] { -1.4f, 1.4f })
                     Block("Post", parent, new Vector3(x, 0.55f, z), new Vector3(0.12f, 1.1f, 0.12f), "Wood", 0x9A7148);
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < 6; i++) // Not at the very top, where the player starts.
             {
                 var at = OnGround(new Vector3(54f - 8.4f * i, 0f, i % 2 == 0 ? 1.4f : -1.4f)) + Vector3.up * 1.2f;
                 Shape(PrimitiveType.Sphere, "Lantern", parent, at, new Vector3(0.2f, 0.25f, 0.2f), Glow("LampGlow", Amber, 2f));

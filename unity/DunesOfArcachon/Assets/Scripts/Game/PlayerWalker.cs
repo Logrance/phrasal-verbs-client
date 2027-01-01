@@ -51,6 +51,16 @@ namespace Dunes.Game
             body.Move((move + Vector3.up * fall) * Time.deltaTime);
         }
 
+        /// <summary>Runs one frame's distance towards a point, bumping into things as a player would.</summary>
+        public void RunTowards(Vector3 point)
+        {
+            var step = point - transform.position;
+            step.y = 0f;
+            if (step.sqrMagnitude < 0.01f) return;
+            Turn(Quaternion.LookRotation(step).eulerAngles.y, 0f);
+            body.Move(step.normalized * (runSpeed * Time.deltaTime));
+        }
+
         /// <summary>Turns the player towards someone, with their face above the conversation panel.</summary>
         public void Face(Vector3 head)
         {

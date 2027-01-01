@@ -29,6 +29,13 @@ namespace Dunes.Game
         public GameObject lantern, cityLights;
         public Vector3 beachArrival, wheelExit, airportArrival;
 
+        [System.Serializable]
+        public class Route { public Vector3[] points; }
+
+        /// <summary>For each person, the places to pass on the way to them.</summary>
+        public Route[] routes;
+        int passed; // How many places on the current route are behind the player.
+
         public bool HasLantern { get { return lantern.activeSelf; } }
 
         int money;
@@ -74,6 +81,27 @@ namespace Dunes.Game
         }
 
         float Distance() { return Vector3.Distance(player.transform.position, people[person].transform.position); }
+
+        /// <summary>Where to go now: the next place on the route, or the person at the end of it.</summary>
+        public Vector3 NextPlace()
+        {
+            var points = routes[person].points;
+            var goal = people[person].transform.position;
+            while (passed < points.Length
+                && (Flat(player.transform.position, points[passed]) < 2.5f || Flat(player.transform.position, goal) < Flat(points[passed], goal)))
+                passed++;
+            return passed < points.Length ? points[passed] : goal;
+        }
+
+        static float Flat(Vector3 a, Vector3 b) { return new Vector2(a.x - b.x, a.z - b.z).magnitude; }
+
+        string Direction()
+        {
+            var way = NextPlace() - player.transform.position;
+            way.y = 0f;
+            float angle = Vector3.SignedAngle(player.transform.forward, way, Vector3.up);
+            return Mathf.Abs(angle) < 30f ? "straight ahead" : Mathf.Abs(angle) > 140f ? "behind you" : angle < 0f ? "to your left" : "to your right";
+        }
 
         void ShowMarkers()
         {
@@ -127,6 +155,7 @@ namespace Dunes.Game
             player.Face(people[person].head.position);
             people[person].LookAt(player.transform.position);
             lens.subject = people[person].head;
+            lantern.GetComponent<Light>().intensity = 0.25f; // At full strength it turns a close face orange.
             BeginTurn(0);
         }
 
@@ -158,9 +187,11 @@ namespace Dunes.Game
         {
             feedback = "";
             lens.subject = null;
+            lantern.GetComponent<Light>().intensity = 1.5f;
             money += Current.Money;
             var then = Current.Then;
             if (person + 1 < script.Length) person++;
+            passed = 0;
             switch (then)
             {
                 case StoryEvent.GetLantern: lantern.SetActive(true); break;
@@ -224,11 +255,13 @@ namespace Dunes.Game
             wheel.degreesPerSecond = usual;
             player.Seated = false;
             player.MoveTo(wheelExit);
-            player.Turn(90f, 0f);
-            caption = "";
+            player.Turn(126f, -4f); // Towards the lanterns that lead up to the crest.
+            caption = "Follow the lanterns back over the dune. The city is beyond the forest.";
             ShowMarkers();
             StartWalking();
             yield return Fade(0f);
+            yield return new WaitForSeconds(7f);
+            if (stage == Stage.Walking) caption = "";
         }
 
         IEnumerator Fly()
@@ -325,8 +358,8 @@ namespace Dunes.Game
             float metres = Distance();
             string text = metres < TalkDistance
                 ? "Press E to talk to " + Current.Name
-                : "Next: " + Current.Name + ", " + Current.Role + "  (" + Mathf.RoundToInt(metres) + " m)";
-            var box = new Rect((width / 2f - 220f) * unit, 24f * unit, 440f * unit, 46f * unit);
+                : "Next: " + Current.Name + ", " + Current.Role + ", " + Mathf.RoundToInt(metres) + " m, " + Direction();
+            var box = new Rect((width / 2f - 300f) * unit, 24f * unit, 600f * unit, 46f * unit);
             GUI.Box(box, GUIContent.none, panel);
             var centred = new GUIStyle(body) { alignment = TextAnchor.MiddleCenter };
             GUI.Label(box, text, centred);
@@ -451,7 +484,7 @@ namespace Dunes.Game
             panel = new GUIStyle { padding = Inset(28, 22), normal = { background = Fill(new Color(0.99f, 0.97f, 0.92f, 0.96f)) } };
             title = Text(26, ink, FontStyle.Bold);
             body = Text(19, ink, FontStyle.Normal);
-            small = Text(16, new Color(0.35f, 0.36f, 0.42f), FontStyle.Normal);
+            small = Text(17, new Color(0.24f, 0.25f, 0.31f), FontStyle.Normal);
             good = Text(19, new Color(0.02f, 0.38f, 0.42f), FontStyle.Bold);
             field = Text(19, ink, FontStyle.Normal);
             field.wordWrap = false;
