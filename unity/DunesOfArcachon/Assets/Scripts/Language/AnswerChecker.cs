@@ -45,7 +45,7 @@ namespace Dunes.Language
         static readonly HashSet<string> Fillers = Set("just please also now quickly still really maybe probably only here");
         static readonly HashSet<string> BetweenModalAndVerb = Set(
             "i you we he she they my your our friend friends the just please also now quickly still really maybe probably only");
-        static readonly HashSet<string> Determiners = Set("the a an this that my your one four beginners beginners' beginner's");
+        static readonly HashSet<string> Determiners = Set("the a an this that my your one ten night flight");
 
         public static CheckResult Check(string text, Turn turn, PhrasalVerb verb)
         {

@@ -13,23 +13,25 @@ namespace Dunes.EditorTools
 {
     /// <summary>
     /// Builds the level as an ordinary, editable scene. Rebuilding replaces the scene, so once
-    /// things have been moved by hand, edit the scene and leave this alone.
+    /// things have been moved by hand, edit the scene and leave this alone. This file holds the
+    /// land, sky and people; the town, airfield and big wheel are in DuneLevelBuilder.Places.cs.
     /// </summary>
-    public static class DuneLevelBuilder
+    public static partial class DuneLevelBuilder
     {
         const string ScenePath = "Assets/Scenes/Dunes.unity";
         const string Generated = "Assets/Generated";
 
+        // In the order of DunesLevel.Interactions: Hugo, Ines, Malik, Camille, Lea.
         static readonly Vector3[] PeopleSpots =
         {
-            new Vector3(97f, 0f, 4f), new Vector3(76f, 0f, -6.9f), new Vector3(59f, 0f, 5f),
-            new Vector3(-3f, 0f, 5f), new Vector3(-106f, 0f, 8f)
+            new Vector3(228f, 0f, -10f), new Vector3(193f, 0f, 4f), new Vector3(-3f, 0f, 5f),
+            new Vector3(-90f, 0f, -67f), new Vector3(-92f, 0f, 58f)
         };
         // Which way each person faces while they wait: towards the path the player arrives on.
-        static readonly float[] Facing = { 110f, 40f, 130f, 130f, 110f };
+        static readonly float[] Facing = { 20f, 130f, 110f, 25f, 160f };
         static readonly Color[] Shirts =
         {
-            Rgb(0x2F6690), Rgb(0x2A9D8F), Rgb(0x8E5BA6), Rgb(0xF2B134), Rgb(0xD62839)
+            Rgb(0x2A9D8F), Rgb(0x8E5BA6), Rgb(0xF2B134), Rgb(0x2F6690), Rgb(0xD62839)
         };
 
         static Dictionary<string, Material> materials;
@@ -48,22 +50,26 @@ namespace Dunes.EditorTools
         {
             materials = new Dictionary<string, Material>();
             random = new System.Random(7);
+            lamps = new List<Lamp>();
+            PlayerSettings.colorSpace = ColorSpace.Linear;
             AssetDatabase.DeleteAsset(Generated);
             Directory.CreateDirectory(Generated);
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             AssetDatabase.Refresh();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            Light();
+            MakeShapes();
+            Night();
             Ground();
             Sea();
             Forest();
+            Town();
             CarPark();
-            SnackBar();
-            HireStand();
             Steps();
             Crest();
-            Beach();
+            Airfield();
+            Wheel();
+            CityLights();
             Edges();
 
             var player = Player();
@@ -72,6 +78,8 @@ namespace Dunes.EditorTools
             var level = new GameObject("Level").AddComponent<LevelController>();
             level.player = player;
             level.people = people;
+            level.lens = player.view.GetComponent<NightLens>();
+            LampMesh("Lamps", lamps, null);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -93,14 +101,20 @@ namespace Dunes.EditorTools
         {
             EditorSceneManager.OpenScene(ScenePath);
             Directory.CreateDirectory("Previews");
-            Shot("0-arrival", new Vector3(101f, 0f, -14f), new Vector3(122f, 1f, 6f), 1.7f);
-            Shot("1-car-park", new Vector3(116f, 0f, -3f), new Vector3(90f, 4f, 3f), 1.7f);
-            Shot("2-snack-bar", new Vector3(87f, 0f, 2f), new Vector3(74f, 4f, -7f), 1.7f);
-            Shot("3-steps", new Vector3(69f, 0f, -1f), new Vector3(40f, 12f, 1f), 1.7f);
-            Shot("4-top-steps", new Vector3(14f, 0f, -4f), new Vector3(3f, 29f, 1f), 1.7f);
-            Shot("4-crest", new Vector3(3f, 0f, -4f), new Vector3(-50f, 20f, 30f), 1.7f);
-            Shot("5-beach", new Vector3(-92f, 0f, -2f), new Vector3(-116f, 2f, 9f), 1.7f);
-            Shot("6-overview", new Vector3(-150f, 0f, -120f), new Vector3(0f, 12f, 20f), 60f);
+            Shot("01-town-square", new Vector3(242f, 0f, 3f), new Vector3(222f, 15f, -6f), 1.7f);
+            Shot("02-castle", new Vector3(238f, 0f, -4f), new Vector3(212f, 22f, 34f), 1.7f);
+            Shot("03-jacket-stall", new Vector3(204f, 0f, 0f), new Vector3(184f, 15f, 2f), 1.7f);
+            Shot("04-walls-from-car-park", new Vector3(104f, 0f, -6f), new Vector3(185f, 14f, 6f), 1.7f);
+            Shot("05-path", new Vector3(88f, 0f, 1f), new Vector3(50f, 8f, 0f), 1.7f);
+            Shot("06-crest-south", new Vector3(4f, 0f, 2f), new Vector3(-95f, 8f, -110f), 1.7f);
+            Shot("07-crest-north", new Vector3(-4f, 0f, 0f), new Vector3(-95f, 22f, 75f), 1.7f);
+            Shot("08-town-from-crest", new Vector3(3f, 0f, 4f), new Vector3(235f, 20f, 0f), 1.7f);
+            Shot("09-airfield", new Vector3(-84f, 0f, -52f), new Vector3(-94f, 4f, -90f), 1.7f);
+            Shot("10-runway", new Vector3(-104f, 0f, -58f), new Vector3(-104f, 6f, -200f), 1.7f);
+            Shot("11-big-wheel", new Vector3(-70f, 0f, 22f), new Vector3(-98f, 20f, 72f), 1.7f);
+            Shot("12-talking-camille", new Vector3(-88.5f, 0f, -63.5f), new Vector3(-90f, 2.5f, -67f), 1.65f, true);
+            Shot("13-talking-malik", new Vector3(0.5f, 0f, 6.5f), new Vector3(-3f, 31.5f, 5f), 1.65f, true);
+            Shot("14-overview", new Vector3(-150f, 0f, 150f), new Vector3(60f, 5f, -40f), 80f);
         }
 
         /// <summary>Command line: builds a Mac app into Build/.</summary>
@@ -112,13 +126,23 @@ namespace Dunes.EditorTools
                 throw new Exception("Mac build failed: " + report.summary.result);
         }
 
-        static void Shot(string name, Vector3 from, Vector3 at, float eye)
+        static void Shot(string name, Vector3 from, Vector3 at, float eye, bool talking = false)
         {
             var camera = new GameObject("Preview").AddComponent<Camera>();
-            camera.CopyFrom(GameObject.Find("Player").GetComponent<PlayerWalker>().view);
+            var eyes = GameObject.Find("Player").GetComponent<PlayerWalker>().view;
+            camera.CopyFrom(eyes);
+            var lens = camera.gameObject.AddComponent<NightLens>();
+            lens.shader = eyes.GetComponent<NightLens>().shader;
+            camera.gameObject.AddComponent<NightGrade>().shader = lens.shader;
             camera.transform.position = OnGround(from) + Vector3.up * eye;
             camera.transform.LookAt(at);
-            var target = new RenderTexture(1600, 900, 24) { antiAliasing = 4 };
+            if (talking)
+            {
+                lens.focus = Vector3.Distance(camera.transform.position, at);
+                lens.blur = lens.talkingBlur;
+                camera.fieldOfView = lens.talkingView;
+            }
+            var target = new RenderTexture(1600, 900, 24);
             camera.targetTexture = target;
             camera.aspect = 16f / 9f;
             camera.Render();
@@ -132,31 +156,27 @@ namespace Dunes.EditorTools
 
         // ---------- Land, sea and sky ----------
 
-        static void Light()
+        static void Night()
         {
-            var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.color = Rgb(0xFFE3B8);
-            sun.intensity = 0.8f;
-            sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.7f;
-            sun.shadowBias = 0.05f;
-            sun.shadowNormalBias = 0.4f;
-            // Afternoon sun over the sea, in the south-west. Any lower and the car park side goes dark.
-            sun.transform.rotation = Quaternion.Euler(50f, 60f, 0f);
+            var moon = new GameObject("Moon").AddComponent<Light>();
+            moon.type = LightType.Directional;
+            moon.color = Rgb(0xA8C4D8);
+            moon.intensity = 0.16f;
+            moon.shadows = LightShadows.Soft;
+            moon.shadowStrength = 0.6f;
+            moon.transform.rotation = Quaternion.Euler(42f, 60f, 0f);
 
-            RenderSettings.sun = sun;
-            RenderSettings.skybox = null;
+            var sky = new Material(ShaderAt("NightSky"));
+            AssetDatabase.CreateAsset(sky, Generated + "/NightSky.mat");
+            RenderSettings.sun = moon;
+            RenderSettings.skybox = sky;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Rgb(0x68797F);
-            RenderSettings.ambientEquatorColor = Rgb(0x80755F);
-            RenderSettings.ambientGroundColor = Rgb(0x5E5443);
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = Rgb(0xBFDDE6);
-            RenderSettings.fogStartDistance = 120f;
-            RenderSettings.fogEndDistance = 700f;
-            QualitySettings.shadowDistance = 120f;
+            RenderSettings.ambientSkyColor = Rgb(0x2C3E48);
+            RenderSettings.ambientEquatorColor = Rgb(0x33372F);
+            RenderSettings.ambientGroundColor = Rgb(0x1F1D18);
+            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom; // No bright sky in the sea.
+            RenderSettings.fog = false; // The lens adds the haze.
+            QualitySettings.shadowDistance = 90f;
         }
 
         static void Ground()
@@ -201,7 +221,8 @@ namespace Dunes.EditorTools
         static Texture2D GroundTexture(float west, float south, float width, float depth)
         {
             const int w = 1400, h = 2000;
-            Color sand = Rgb(0xE3C48C), pale = Rgb(0xEDD3A2), wet = Rgb(0xB79A6C), floor = Rgb(0x8C784E), moss = Rgb(0x6F7A48);
+            Color sand = Rgb(0xE3C48C), pale = Rgb(0xEDD3A2), wet = Rgb(0xB79A6C), floor = Rgb(0x8C784E), moss = Rgb(0x6F7A48),
+                grass = Rgb(0x66704A), cobble = Rgb(0x9A8B74), mortar = Rgb(0x6E6353);
             var pixels = new Color[w * h];
             for (int j = 0; j < h; j++)
                 for (int i = 0; i < w; i++)
@@ -218,8 +239,15 @@ namespace Dunes.EditorTools
                     var woods = Color.Lerp(floor, moss, Mathf.SmoothStep(0f, 1f, broad * 1.6f - 0.45f + 0.5f * (fine - 0.5f)));
                     float edge = 5f * (broad - 0.5f) + 2.5f * (fine - 0.5f);
                     float intoWoods = Mathf.SmoothStep(0f, 1f, (x - 58f + edge) / 7f);
-                    float offPath = Mathf.SmoothStep(0f, 1f, Mathf.Max((Mathf.Abs(z) - 2.8f + edge * 0.5f) / 3f, (x - 122f) / 6f));
-                    pixels[j * w + i] = Color.Lerp(colour, woods, intoWoods * offPath);
+                    float offPath = Mathf.SmoothStep(0f, 1f, (Mathf.Abs(z) - 2.8f + edge * 0.5f) / 3f);
+                    colour = Color.Lerp(colour, woods, intoWoods * offPath);
+
+                    float field = DuneShape.OnShelf(Mathf.Min(z, 0f)) * Mathf.SmoothStep(0f, 1f, (-62f - x + edge) / 8f) * Mathf.SmoothStep(0f, 1f, (x + 119f + edge) / 4f);
+                    colour = Color.Lerp(colour, Color.Lerp(grass, floor, fine), field);
+
+                    float town = Mathf.SmoothStep(0f, 1f, (1.06f - DuneShape.FromTown(x, z)) / 0.05f);
+                    colour = Color.Lerp(colour, Color.Lerp(mortar, cobble, 0.3f * broad + 0.7f * Mathf.PerlinNoise(x * 1.9f, z * 1.9f)), town);
+                    pixels[j * w + i] = colour;
                 }
             var texture = new Texture2D(w, h, TextureFormat.RGB24, true) { name = "Ground", wrapMode = TextureWrapMode.Clamp, anisoLevel = 8 };
             texture.SetPixels(pixels);
@@ -231,8 +259,8 @@ namespace Dunes.EditorTools
         static void Sea()
         {
             var parent = Group("Sea");
-            Shape(PrimitiveType.Cube, "Water", parent, new Vector3(-1120f, -0.5f, 0f), new Vector3(2000f, 1f, 3000f), Paint("Water", Rgb(0x2E93A6), 0.2f));
-            Shape(PrimitiveType.Cube, "Shallows", parent, new Vector3(-142f, -0.46f, 0f), new Vector3(44f, 1f, 3000f), Paint("Shallows", Rgb(0x6DB9B6), 0.2f));
+            Shape(PrimitiveType.Cube, "Water", parent, new Vector3(-1120f, -0.5f, 0f), new Vector3(2000f, 1f, 3000f), Paint("Water", Rgb(0x15414C), 0.8f));
+            Shape(PrimitiveType.Cube, "Shallows", parent, new Vector3(-142f, -0.46f, 0f), new Vector3(44f, 1f, 3000f), Paint("Shallows", Rgb(0x2B6A70), 0.7f));
             Shape(PrimitiveType.Sphere, "Sandbank", parent, new Vector3(-430f, 0f, 60f), new Vector3(120f, 5f, 420f), Paint("Sand", Rgb(0xEBCF9A)));
             for (int i = 0; i < 4; i++)
             {
@@ -240,6 +268,8 @@ namespace Dunes.EditorTools
                 boat.rotation = Quaternion.Euler(0f, 30f + 50f * i, 0f);
                 Shape(PrimitiveType.Cube, "Hull", boat, new Vector3(0f, 0.5f, 0f), new Vector3(2.4f, 1.2f, 7f), Paint("White", Rgb(0xF5F1E8)));
                 Shape(PrimitiveType.Cube, "Mast", boat, new Vector3(0f, 5f, 0f), new Vector3(0.15f, 9f, 0.15f), Paint("Wood", Rgb(0x9A7148)));
+                Light(boat.position + Vector3.up * 9.7f, White, 0.25f, 1f);
+                Light(boat.position + Vector3.up * 1.6f, Amber, 0.2f, 0.7f);
                 Shape(PrimitiveType.Cube, "Sail", boat, new Vector3(0f, 5.4f, -1.5f), new Vector3(0.08f, 6.5f, 2.8f), i % 2 == 0 ? Paint("White", Rgb(0xF5F1E8)) : Paint("Rust", Rgb(0xC8553D)));
             }
         }
@@ -248,20 +278,20 @@ namespace Dunes.EditorTools
         {
             var parent = Group("Pine forest");
             var spots = new List<Vector3>();
-            for (int tries = 0; tries < 12000 && spots.Count < 620; tries++)
+            for (int tries = 0; tries < 16000 && spots.Count < 620; tries++)
             {
-                var p = new Vector3(Range(62f, 260f), 0f, Range(-230f, 230f));
-                bool path = Mathf.Abs(p.z) < 9f && p.x < 135f;
+                var p = new Vector3(Range(62f, 270f), 0f, Range(-230f, 230f));
+                bool path = Mathf.Abs(p.z) < 7f;
                 bool carPark = p.x > 92f && p.x < 132f && Mathf.Abs(p.z) < 24f;
-                bool hut = p.x > 66f && p.x < 84f && p.z > -18f && p.z < 0f;
-                if (path || carPark || hut || spots.Exists(s => (s - p).sqrMagnitude < 20f)) continue;
+                bool town = DuneShape.FromTown(p.x, p.z) < 1.48f;
+                if (path || carPark || town || spots.Exists(s => (s - p).sqrMagnitude < 20f)) continue;
                 spots.Add(p);
             }
             foreach (var spot in spots) Pine(parent, OnGround(spot), Range(0.8f, 1.35f));
 
-            // Distant treetops, so that no bare horizon shows between the trunks.
-            for (float z = -480f; z <= 480f; z += 32f)
-                Shape(PrimitiveType.Sphere, "Far trees", parent, new Vector3(285f + Range(-8f, 8f), 4f, z), new Vector3(40f, Range(26f, 36f), 58f), Paint("PineDark", Rgb(0x3F6B4A)));
+            // Lamps along the sandy path, left and right in turn.
+            for (int i = 0; i < 9; i++)
+                if (i < 3 || i > 5) LampPost(parent, new Vector3(60f + 13f * i, 0f, i % 2 == 0 ? 4.6f : -4.6f));
         }
 
         // Maritime pines: a tall bare trunk with a flat, wide crown.
@@ -291,7 +321,8 @@ namespace Dunes.EditorTools
             }
             for (int i = 0; i < 9; i++)
                 if (i != 4) Block("Bollard", parent, new Vector3(94f, 0.4f, -16f + 4f * i), new Vector3(0.3f, 0.8f, 0.3f), "Wood", 0x9A7148);
-            Hut(parent, new Vector3(97f, 0f, 8f), new Vector3(3f, 2.6f, 3f), "Blue", 0x2F6690);
+            LampPost(parent, new Vector3(98f, 0f, 13f));
+            LampPost(parent, new Vector3(98f, 0f, -13f));
         }
 
         static void Car(Transform parent, Vector3 at, int colour)
@@ -306,31 +337,6 @@ namespace Dunes.EditorTools
                         .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         }
 
-        static void SnackBar()
-        {
-            var parent = Group("Snack bar");
-            Hut(parent, new Vector3(76f, 0f, -10f), new Vector3(6f, 3f, 4f), "Terracotta", 0xE07A5F);
-            Block("Counter", parent, new Vector3(76f, 0.45f, -5.5f), new Vector3(5f, 0.9f, 0.7f), "Wood", 0x9A7148, true);
-            for (int i = 0; i < 3; i++)
-            {
-                var at = OnGround(new Vector3(82f - 1.5f * i, 0f, 6.5f + 3f * (i % 2)));
-                Shape(PrimitiveType.Cylinder, "Table", parent, at + Vector3.up * 0.8f, new Vector3(1.4f, 0.05f, 1.4f), Paint("White", Rgb(0xF5F1E8)));
-                Shape(PrimitiveType.Cylinder, "Leg", parent, at + Vector3.up * 0.4f, new Vector3(0.1f, 0.4f, 0.1f), Paint("Wood", Rgb(0x9A7148)));
-            }
-        }
-
-        static void HireStand()
-        {
-            var parent = Group("Sandal hire");
-            Block("Table", parent, new Vector3(59f, 0.45f, 7f), new Vector3(4f, 0.9f, 1f), "Wood", 0x9A7148, true);
-            Block("Bench", parent, new Vector3(63f, 0.25f, 7f), new Vector3(2f, 0.5f, 0.7f), "Wood", 0x9A7148, true);
-            int[] colours = { 0xD62839, 0xF2B134, 0x2F6690, 0x5B8E7D };
-            for (int i = 0; i < 6; i++)
-                foreach (float side in new[] { -0.09f, 0.09f })
-                    Block("Sandal", parent, new Vector3((i < 4 ? 57.6f + 0.9f * i : 58.9f + 0.9f * i) + side, i < 4 ? 0.93f : 0.53f, 7f), new Vector3(0.13f, 0.06f, 0.34f), "Sandal" + i % 4, colours[i % 4]);
-            Parasol(parent, new Vector3(59f, 0f, 8f), "Purple", 0x8E5BA6);
-        }
-
         static void Steps()
         {
             var parent = Group("Wooden steps");
@@ -340,80 +346,40 @@ namespace Dunes.EditorTools
             for (float x = 54f; x > 3f; x -= 4.2f)
                 foreach (float z in new[] { -1.4f, 1.4f })
                     Block("Post", parent, new Vector3(x, 0.55f, z), new Vector3(0.12f, 1.1f, 0.12f), "Wood", 0x9A7148);
+            for (int i = 0; i < 7; i++)
+            {
+                var at = OnGround(new Vector3(54f - 8.4f * i, 0f, i % 2 == 0 ? 1.4f : -1.4f)) + Vector3.up * 1.2f;
+                Shape(PrimitiveType.Cube, "Lantern", parent, at, new Vector3(0.2f, 0.25f, 0.2f), Glow("LampGlow", Amber, 2f));
+                Light(at, Amber, 0.3f, 1f, 7f);
+            }
         }
 
         static void Crest()
         {
-            var parent = Group("Paragliding");
-            // A wing held up by the wind, tied to a harness on the sand. It lies along the crest, which is level.
-            var ready = Wing(parent, OnGround(new Vector3(-6f, 0f, 20f)) + Vector3.up * 4.5f, "Yellow", 0xF2B134);
-            ready.rotation = Quaternion.Euler(0f, 90f, 0f);
-            Shape(PrimitiveType.Cube, "Harness", ready, new Vector3(0f, -4.3f, 0f), new Vector3(0.7f, 0.5f, 0.6f), Paint("Rubber", Rgb(0x2B2B2B)));
-            Cords(ready, new Vector3(0f, -4.1f, 0f));
-            Pole(parent, new Vector3(-2f, 0f, 9f), 0xF2B134);
-            int[] colours = { 0xD62839, 0xF2B134, 0x8E5BA6 };
-            for (int i = 0; i < 3; i++)
-            {
-                var glider = Wing(parent, Vector3.zero, "Wing" + i, colours[i]);
-                Shape(PrimitiveType.Capsule, "Pilot", glider, new Vector3(0f, -6f, 0f), new Vector3(0.5f, 0.8f, 0.5f), Paint("Rubber", Rgb(0x2B2B2B)));
-                Cords(glider, new Vector3(0f, -5.4f, 0f));
-                // Their shadows would smear across the dune from this height.
-                foreach (var part in glider.GetComponentsInChildren<MeshRenderer>()) part.shadowCastingMode = ShadowCastingMode.Off;
-                var flight = glider.gameObject.AddComponent<Glider>();
-                flight.centre = new Vector3(-75f, 48f + 9f * i, -50f + 60f * i);
-                flight.startAngle = 120f * i;
-                glider.position = flight.centre + Vector3.right * flight.radius;
-            }
-        }
-
-        static Transform Wing(Transform parent, Vector3 at, string name, int colour)
-        {
-            var wing = Group("Paraglider " + name, parent, at);
-            for (int i = -4; i <= 4; i++)
-            {
-                var panel = Shape(PrimitiveType.Cube, "Panel", wing, new Vector3(i * 1.05f, -0.09f * i * i, 0f), new Vector3(1.12f, 0.22f, 2.2f),
-                    i % 2 == 0 ? Paint(name, Rgb(colour)) : Paint("White", Rgb(0xF5F1E8)));
-                panel.transform.localRotation = Quaternion.Euler(0f, 0f, -10f * i);
-            }
-            return wing;
-        }
-
-        static void Cords(Transform wing, Vector3 to)
-        {
-            for (int i = -4; i <= 4; i += 2)
-            {
-                var from = new Vector3(i * 1.05f, -0.09f * i * i, 0f);
-                var cord = Shape(PrimitiveType.Cube, "Cord", wing, (from + to) / 2f, new Vector3(0.03f, (to - from).magnitude, 0.03f), Paint("Rubber", Rgb(0x2B2B2B)));
-                cord.transform.localRotation = Quaternion.FromToRotation(Vector3.up, to - from);
-            }
-        }
-
-        static void Beach()
-        {
-            var parent = Group("Beach");
-            var tower = Group("Lifeguard tower", parent, OnGround(new Vector3(-110f, 0f, 12f)));
-            foreach (float x in new[] { -1f, 1f })
-                foreach (float z in new[] { -1f, 1f })
-                    Shape(PrimitiveType.Cube, "Leg", tower, new Vector3(x, 1.2f, z), new Vector3(0.2f, 2.8f, 0.2f), Paint("Wood", Rgb(0x9A7148)), true);
-            Shape(PrimitiveType.Cube, "Cabin", tower, new Vector3(0f, 3.5f, 0f), new Vector3(2.8f, 1.8f, 2.8f), Paint("White", Rgb(0xF5F1E8)));
-            Shape(PrimitiveType.Cube, "Roof", tower, new Vector3(0f, 4.5f, 0f), new Vector3(3.4f, 0.25f, 3.4f), Paint("Red", Rgb(0xD62839)));
-            Shape(PrimitiveType.Cube, "Blue bag", parent, OnGround(new Vector3(-112.5f, 0f, 14f)) + Vector3.up * 0.3f, new Vector3(0.5f, 0.65f, 0.35f), Paint("Blue", Rgb(0x2F6690)));
-            Pole(parent, new Vector3(-106f, 0f, 14f), 0x5B8E7D);
-            Parasol(parent, new Vector3(-104f, 0f, -14f), "Yellow", 0xF2B134);
-            Parasol(parent, new Vector3(-109f, 0f, -24f), "Red", 0xD62839);
-            Parasol(parent, new Vector3(-101f, 0f, 30f), "Blue", 0x2F6690);
-            Block("Towel", parent, new Vector3(-104f, -0.02f, -12f), new Vector3(2f, 0.2f, 1f), "Terracotta", 0xE07A5F);
-            Block("Towel", parent, new Vector3(-109f, -0.02f, -22f), new Vector3(2f, 0.2f, 1f), "Flag5B8E7D", 0x5B8E7D);
-            Block("Towel", parent, new Vector3(-101f, -0.02f, 28f), new Vector3(2f, 0.2f, 1f), "White", 0xF5F1E8);
+            var parent = Group("Flight guide");
+            var at = new Vector3(-3.5f, 0f, 8f);
+            Block("Table", parent, at + Vector3.up * 0.45f, new Vector3(0.9f, 0.9f, 2.2f), "Wood", 0x9A7148, true);
+            var lantern = OnGround(at) + new Vector3(0f, 1.1f, 0.5f);
+            Shape(PrimitiveType.Cube, "Lantern", parent, lantern, new Vector3(0.25f, 0.35f, 0.25f), Glow("LampGlow", Amber, 2f));
+            Light(lantern, Amber, 0.35f, 1f, 9f);
+            Pole(parent, new Vector3(-3f, 0f, 11f), 0xF2B134);
+            // Lanterns on the sand show the two ways down: left to the airfield, right to the wheel.
+            for (int i = 1; i <= 6; i++)
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var p = OnGround(new Vector3(-6f - 12f * i, 0f, side * (8f + 7f * i))) + Vector3.up * 0.2f;
+                    Shape(PrimitiveType.Cube, "Lantern", parent, p, new Vector3(0.25f, 0.4f, 0.25f), Glow("LampGlow", Amber, 2f));
+                    Light(p, Amber, 0.3f, 0.9f, 6f);
+                }
         }
 
         static void Edges()
         {
             var parent = Group("Invisible walls");
-            Wall(parent, new Vector3(-138f, 20f, 0f), new Vector3(1f, 80f, 260f));
-            Wall(parent, new Vector3(131f, 20f, 0f), new Vector3(1f, 80f, 260f));
-            Wall(parent, new Vector3(0f, 20f, 120f), new Vector3(300f, 80f, 1f));
-            Wall(parent, new Vector3(0f, 20f, -120f), new Vector3(300f, 80f, 1f));
+            Wall(parent, new Vector3(-138f, 20f, -15f), new Vector3(1f, 80f, 280f));
+            Wall(parent, new Vector3(305f, 20f, -15f), new Vector3(1f, 80f, 280f));
+            Wall(parent, new Vector3(83f, 20f, 120f), new Vector3(450f, 80f, 1f));
+            Wall(parent, new Vector3(83f, 20f, -150f), new Vector3(450f, 80f, 1f));
         }
 
         // ---------- People ----------
@@ -421,7 +387,7 @@ namespace Dunes.EditorTools
         static PlayerWalker Player()
         {
             var body = new GameObject("Player");
-            body.transform.position = OnGround(new Vector3(112f, 0f, 1f)) + Vector3.up * 0.2f;
+            body.transform.position = OnGround(new Vector3(243f, 0f, 1f)) + Vector3.up * 0.2f;
             body.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
             var controller = body.AddComponent<CharacterController>();
             controller.height = 1.8f;
@@ -434,11 +400,14 @@ namespace Dunes.EditorTools
             eyes.transform.SetParent(body.transform, false);
             eyes.transform.localPosition = Vector3.up * 1.65f;
             var view = eyes.GetComponent<Camera>();
-            view.clearFlags = CameraClearFlags.SolidColor;
-            view.backgroundColor = Rgb(0xBFDDE6);
-            view.fieldOfView = 65f;
+            view.clearFlags = CameraClearFlags.Skybox;
+            view.fieldOfView = 62f;
+            view.allowHDR = true;
+            view.renderingPath = RenderingPath.DeferredShading; // Many small lamps light the ground.
             view.nearClipPlane = 0.1f;
-            view.farClipPlane = 1200f;
+            view.farClipPlane = 2500f;
+            eyes.AddComponent<NightLens>().shader = ShaderAt("NightLens");
+            eyes.AddComponent<NightGrade>().shader = ShaderAt("NightLens");
 
             var walker = body.AddComponent<PlayerWalker>();
             walker.view = view;
@@ -474,7 +443,14 @@ namespace Dunes.EditorTools
 
             var person = body.gameObject.AddComponent<Townsperson>();
             person.index = index;
-            person.marker = Shape(PrimitiveType.Sphere, "Marker", body, new Vector3(0f, 2.7f, 0f), new Vector3(0.35f, 0.5f, 0.35f), Paint("Marker", Rgb(0xFFC928)));
+            person.marker = Shape(PrimitiveType.Sphere, "Marker", body, new Vector3(0f, 2.7f, 0f), new Vector3(0.35f, 0.5f, 0.35f), Glow("Marker", Rgb(0xFFC928), 1.5f));
+            // A soft light from the side the player comes from, so that faces can be read.
+            var near = new GameObject("Face light").AddComponent<Light>();
+            near.transform.SetParent(body, false);
+            near.transform.localPosition = new Vector3(0.9f, 2.3f, 1.8f);
+            near.color = Rgb(0xFFD9A8);
+            near.range = 5f;
+            near.intensity = 1.1f;
             return person;
         }
 
@@ -485,13 +461,6 @@ namespace Dunes.EditorTools
             var hut = Group("Hut", parent, OnGround(at));
             Shape(PrimitiveType.Cube, "Walls", hut, new Vector3(0f, size.y / 2f, 0f), size, Paint(name, Rgb(colour)), true);
             Shape(PrimitiveType.Cube, "Roof", hut, new Vector3(0f, size.y + 0.12f, 0f), new Vector3(size.x + 0.9f, 0.25f, size.z + 0.9f), Paint("Wood", Rgb(0x9A7148)));
-        }
-
-        static void Parasol(Transform parent, Vector3 at, string name, int colour)
-        {
-            var parasol = Group("Parasol", parent, OnGround(at));
-            Shape(PrimitiveType.Cylinder, "Pole", parasol, new Vector3(0f, 1.3f, 0f), new Vector3(0.07f, 1.3f, 0.07f), Paint("White", Rgb(0xF5F1E8)));
-            Shape(PrimitiveType.Sphere, "Shade", parasol, new Vector3(0f, 2.5f, 0f), new Vector3(3f, 0.6f, 3f), Paint(name, Rgb(colour)));
         }
 
         static void Pole(Transform parent, Vector3 at, int colour)
@@ -516,6 +485,7 @@ namespace Dunes.EditorTools
             shape.transform.localScale = size;
             shape.GetComponent<MeshRenderer>().sharedMaterial = paint;
             if (!solid) Object.DestroyImmediate(shape.GetComponent<Collider>());
+            GameObjectUtility.SetStaticEditorFlags(shape, StaticEditorFlags.BatchingStatic);
             return shape;
         }
 

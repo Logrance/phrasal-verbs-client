@@ -54,8 +54,8 @@ namespace Dunes.Game
             flat.y = 0f;
             if (flat.sqrMagnitude < 0.01f) return;
             transform.rotation = Quaternion.LookRotation(flat);
-            pitch = 0f;
-            view.transform.localRotation = Quaternion.identity;
+            pitch = 6f; // Puts the person's face above the conversation panel.
+            view.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
         }
 
         static float Key(KeyCode a, KeyCode b) { return Input.GetKey(a) || Input.GetKey(b) ? 1f : 0f; }

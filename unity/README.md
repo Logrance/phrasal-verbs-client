@@ -1,15 +1,16 @@
 # Dunes of Arcachon
 
-The first level of the phrasal verb game. The player walks from a car park, through the pines and
-over the dune to the sea, and has five short typed conversations on the way.
+The first level of the phrasal verb game, set at night. The player leaves a walled town based on
+Carcassonne, crosses the dune and comes down to an airfield and a big wheel on the shore. There are
+five short typed conversations on the way.
 
 | Stop | Character | Verb | What the second line practises |
 | --- | --- | --- | --- |
-| Car park | Camille | fill in | fill **it** in |
-| Snack bar | Hugo | pick up | pick **them** up |
-| Foot of the steps | Ines | try on | try **them** on |
-| Crest | Malik | sign up (for) | no "for" without an activity |
-| Beach | Lea | look for | look for **it**, never separated |
+| Town square | Hugo, food stall | pick up | pick **them** up |
+| Town gate | Ines, jacket stall | try on | try **it** on |
+| Crest | Malik, night flight guide | sign up (for) | no "for" without an activity |
+| Airfield | Camille, airfield desk | fill in | fill **it** in |
+| Big wheel | Lea, ticket hut | look for | look for **it**, never separated |
 
 ## Opening it
 
@@ -22,7 +23,9 @@ overwrites anything moved by hand.
 - `Assets/Scripts/Language` holds the dialogue (`Content.cs`) and the answer checking
   (`AnswerChecker.cs`). It doesn't use Unity, so `dotnet run` in `LanguageTests` tests it.
 - `Assets/Scripts/World/DuneShape.cs` is the shape of the ground.
-- `Assets/Editor/DuneLevelBuilder.cs` places everything in the scene.
+- `Assets/Editor/DuneLevelBuilder*.cs` places everything in the scene.
+- `Assets/Shaders` and `NightLens.cs` make the night look: far lamps become soft discs, and the
+  background falls out of focus in a conversation. They use the Built-in Render Pipeline.
 - `Assets/Scripts/Game` is walking, talking and the review.
 
 The characters' lines are scripted. No language model is connected yet, and no API key belongs in

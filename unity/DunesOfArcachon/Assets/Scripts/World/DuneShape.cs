@@ -3,28 +3,49 @@ using System;
 namespace Dunes.World
 {
     /// <summary>
-    /// The ground, as a formula. East (+x) is the car park and pine forest, x = 0 is the crest,
-    /// west (-x) is the long slope to the beach and the sea at y = 0. The real dune is about three
-    /// times as high; it is scaled down so that the walk takes a few minutes.
+    /// The ground, as a formula. From east (+x) to west: the walled town on its hill, the car park,
+    /// the pine forest, the crest at x = 0, and the long slope to the beach and the sea at y = 0.
+    /// Away from the middle of the beach there is a level shelf: the airfield to the south (-z) and
+    /// the big wheel to the north (+z). The real dune is about three times as high.
     /// </summary>
     public static class DuneShape
     {
         public const float CrestHeight = 30f, ForestFloor = 2f, StepsBottomX = 55f, GridStep = 4f;
+        public const float ShelfHeight = 1.2f;
+        public const float TownX = 235f, TownWidth = 64f, TownLength = 92f, TownHill = 10f;
 
         public static float Height(float x, float z)
         {
             float crest = CrestHeight + 2.5f * Sin(z * 0.021f) + 1.2f * Sin(z * 0.053f + 1f);
             if (x >= StepsBottomX)
-                return ForestFloor + 0.5f * Sin(x * 0.11f) * Sin(z * 0.09f) * Smooth((x - StepsBottomX) / 10f) * Smooth((95f - x) / 10f);
+                return ForestFloor + 0.5f * Sin(x * 0.11f) * Sin(z * 0.09f) * Smooth((x - StepsBottomX) / 10f) * Smooth((95f - x) / 10f)
+                    + TownHill * Smooth((1.5f - FromTown(x, z)) / 0.45f);
             if (x >= 0f)
                 return Mix(crest, ForestFloor, Smooth(x / StepsBottomX));
-            if (x >= -120f)
-            {
-                float down = Smooth((-x - 6f) / 114f);
-                float ripples = 0.35f * Sin(x * 0.16f + 1.5f * Sin(z * 0.03f)) * 4f * down * (1f - down);
-                return Mix(crest, 0.5f, down) + ripples;
-            }
-            return Mix(0.5f, -4f, Smooth((-x - 120f) / 50f));
+            return Mix(Beach(x, z, crest), Shelf(x, crest), OnShelf(z));
+        }
+
+        /// <summary>0 in the middle of the town, 1 at the outer wall.</summary>
+        public static float FromTown(float x, float z)
+        {
+            float dx = (x - TownX) / TownWidth, dz = z / TownLength;
+            return (float)Math.Sqrt(dx * dx + dz * dz);
+        }
+
+        /// <summary>0 in the middle of the beach, 1 on the level ground to either side.</summary>
+        public static float OnShelf(float z) { return Smooth((Math.Abs(z) - 40f) / 18f); }
+
+        static float Beach(float x, float z, float crest)
+        {
+            if (x < -120f) return Mix(0.5f, -4f, Smooth((-x - 120f) / 50f));
+            float down = Smooth((-x - 6f) / 114f);
+            float ripples = 0.35f * Sin(x * 0.16f + 1.5f * Sin(z * 0.03f)) * 4f * down * (1f - down);
+            return Mix(crest, 0.5f, down) + ripples;
+        }
+
+        static float Shelf(float x, float crest)
+        {
+            return x < -118f ? Mix(ShelfHeight, -4f, Smooth((-x - 118f) / 50f)) : Mix(crest, ShelfHeight, Smooth((-x - 6f) / 72f));
         }
 
         /// <summary>

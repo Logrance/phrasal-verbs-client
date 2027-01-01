@@ -22,6 +22,7 @@ namespace Dunes.Game
 
         public PlayerWalker player;
         public Townsperson[] people;
+        public NightLens lens;
 
         readonly Interaction[] script = DunesLevel.Interactions;
         Record[] records;
@@ -89,6 +90,7 @@ namespace Dunes.Game
             player.Frozen = true;
             player.Face(people[person].transform.position);
             people[person].LookAt(player.transform.position);
+            lens.subject = people[person].transform;
             BeginTurn(0);
         }
 
@@ -119,6 +121,7 @@ namespace Dunes.Game
         void LeaveConversation()
         {
             feedback = "";
+            lens.subject = null;
             if (person + 1 < script.Length)
             {
                 person++;
@@ -175,9 +178,9 @@ namespace Dunes.Game
 
         void DrawIntro(float width)
         {
-            Begin(width, 620f, 300f, 0.5f);
+            Begin(width, 620f, 330f, 0.5f);
             GUILayout.Label("The Dunes of Arcachon", title);
-            GUILayout.Label("Cross the dune from the car park to the sea. Five people on the way need to talk to you, and each conversation practises one phrasal verb.", body);
+            GUILayout.Label("It's nine in the evening. Leave the old town, cross the dune and go down to the lights on the shore. Five people on the way will talk to you, and each conversation practises one phrasal verb.", body);
             GUILayout.Label("Walk with WASD or the arrow keys, look with the mouse, and hold Shift to run. Follow the yellow markers.", small);
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("Start walking", button)) clicked = StartWalking;
@@ -275,7 +278,7 @@ namespace Dunes.Game
         {
             Begin(width, 620f, 240f, 0.5f);
             GUILayout.Label("Level complete", title);
-            GUILayout.Label("You can fill in, pick up, try on, sign up and look for. Enjoy the view.", body);
+            GUILayout.Label("You can pick up, try on, sign up, fill in and look for. Enjoy the view.", body);
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("Keep exploring", button)) clicked = StopLevel;
             End();
