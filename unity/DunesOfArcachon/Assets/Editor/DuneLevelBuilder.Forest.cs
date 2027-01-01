@@ -59,7 +59,9 @@ namespace Dunes.EditorTools
                 Shape(PrimitiveType.Cube, "Side wall", house, new Vector3(6f * side, 1.6f, 0f), new Vector3(0.3f, 3.2f, 9.3f), plaster, true);
                 Shape(PrimitiveType.Cube, "Front wall", house, new Vector3(3.6f * side, 1.6f, 4.5f), new Vector3(4.8f, 3.2f, 0.3f), plaster, true);
                 Shape(PrimitiveType.Cube, "Door post", house, new Vector3(1.2f * side, 1.6f, 4.5f), new Vector3(0.22f, 3.2f, 0.4f), timber);
-                Shape(PrimitiveType.Cube, "Window", house, new Vector3(3.8f * side, 1.7f, 4.67f), new Vector3(1.3f, 1f, 0.06f), Glow("TavernGlow", Amber, 1.1f));
+                Shape(PrimitiveType.Cube, "Window", house, new Vector3(3.8f * side, 1.7f, 4.67f), new Vector3(1.3f, 1f, 0.06f), Glow("TavernGlow", Amber, 0.35f));
+                Shape(PrimitiveType.Cube, "Window bar", house, new Vector3(3.8f * side, 1.7f, 4.71f), new Vector3(0.07f, 1.1f, 0.06f), timber);
+                Shape(PrimitiveType.Cube, "Window bar", house, new Vector3(3.8f * side, 1.7f, 4.71f), new Vector3(1.4f, 0.07f, 0.06f), timber);
             }
             Shape(PrimitiveType.Cube, "Lintel", house, new Vector3(0f, 2.85f, 4.5f), new Vector3(2.4f, 0.7f, 0.3f), timber);
             var top = Solid(roof, "Roof", house, new Vector3(0f, 3.4f, 0f), new Vector3(10.6f, 3.2f, 13.2f), Paint("Thatch", Rgb(0x6E5A3C)));
@@ -67,14 +69,16 @@ namespace Dunes.EditorTools
             Light(house.position + new Vector3(0f, 2.5f, 5.1f), Red, 0.25f, 1f, 6f);
 
             Shape(PrimitiveType.Cube, "Bar", house, new Vector3(0f, 0.5f, -1.8f), new Vector3(7f, 1f, 0.8f), timber, true);
-            Shape(PrimitiveType.Cube, "Cellar door", house, new Vector3(4.6f, 1.1f, -4.3f), new Vector3(1.3f, 2.2f, 0.12f), Paint("Iron", Rgb(0x23282B)));
+            Shape(PrimitiveType.Cube, "Cellar door", house, new Vector3(4.6f, 1.1f, -4.3f), new Vector3(1.3f, 2.2f, 0.12f), Paint("Wood", Rgb(0x9A7148)));
+            Shape(PrimitiveType.Sphere, "Door knob", house, new Vector3(4.15f, 1.05f, -4.18f), Vector3.one * 0.12f, Paint("Brass", Rgb(0xC9A04A), 0.7f));
+            Light(house.position + new Vector3(4.6f, 2.5f, -4.1f), Red, 0.15f, 0.9f, 3.5f);
             int[] glass = { 0x4E7D5B, 0xB23A48, 0xD9A441, 0x2F6690 };
             for (int shelf = 0; shelf < 2; shelf++)
             {
                 float y = 1.5f + 0.7f * shelf;
                 Shape(PrimitiveType.Cube, "Shelf", house, new Vector3(-1f, y, -4.2f), new Vector3(7f, 0.06f, 0.35f), timber);
                 for (int i = 0; i < 16; i++)
-                    Shape(PrimitiveType.Cylinder, "Bottle", house, new Vector3(-4.2f + 0.43f * i, y + 0.2f, -4.2f), new Vector3(0.12f, 0.17f + 0.05f * (i % 3), 0.12f),
+                    Shape(PrimitiveType.Cylinder, "Bottle", house, new Vector3(-4.2f + 0.43f * i, y + 0.2f + 0.05f * (i % 3), -4.2f), new Vector3(0.12f, 0.17f + 0.05f * (i % 3), 0.12f),
                         Paint("Glass" + i % 4, Rgb(glass[i % 4]), 0.8f));
                 for (int i = 0; i < 8; i++)
                     Light(house.position + new Vector3(-4f + 0.86f * i, y + 0.5f, -4f), i % 3 == 0 ? Red : Amber, 0.1f, 0.6f);
@@ -133,7 +137,7 @@ namespace Dunes.EditorTools
                 Shape(PrimitiveType.Sphere, "Body", boar, new Vector3(0f, 0.55f, 0f), new Vector3(0.6f, 0.66f, 1.25f), hide);
                 Shape(PrimitiveType.Sphere, "Shoulders", boar, new Vector3(0f, 0.66f, 0.25f), new Vector3(0.52f, 0.66f, 0.7f), hide);
                 Shape(PrimitiveType.Sphere, "Head", boar, new Vector3(0f, 0.52f, 0.72f), new Vector3(0.36f, 0.38f, 0.6f), hide);
-                Shape(PrimitiveType.Cylinder, "Snout", boar, new Vector3(0f, 0.46f, 1.04f), new Vector3(0.16f, 0.08f, 0.16f), Paint("Snout", Rgb(0x8A6A5A))).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                Shape(PrimitiveType.Cylinder, "Snout", boar, new Vector3(0f, 0.47f, 0.98f), new Vector3(0.17f, 0.09f, 0.17f), Paint("Snout", Rgb(0x5E483C))).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
                 foreach (float x in new[] { -0.17f, 0.17f })
                 {
                     foreach (float z in new[] { -0.38f, 0.38f })

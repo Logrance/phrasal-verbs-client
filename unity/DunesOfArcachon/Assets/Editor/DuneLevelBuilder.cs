@@ -33,7 +33,7 @@ namespace Dunes.EditorTools
             new Cast(238f, 7f, 230f, 0x4E7D5B, 0x7F5539, 0x1F1A17),     // Rosa, in the square
             new Cast(-86f, -58f, 60f, 0x2A4D8F, 0x9C6644, 0x1F1A17),    // Nadia, at check-in
             new Cast(-90f, -69.5f, 25f, 0x2F6690, 0xE8B998, 0x7B3F22),  // Camille, by the first hut
-            new Cast(-97f, -86f, 25f, 0xF5F1E8, 0x7F5539, 0x1F1A17)     // Malik, by the plane
+            new Cast(-98.5f, -78f, 40f, 0xF5F1E8, 0x7F5539, 0x1F1A17)     // Malik, by the plane
         };
 
         struct Cast
@@ -95,9 +95,10 @@ namespace Dunes.EditorTools
             for (int i = 0; i < people.Length; i++) people[i] = Person(i);
             var level = new GameObject("Level").AddComponent<LevelController>();
             level.player = player;
+            level.gameObject.AddComponent<Autoplay>();
             level.people = people;
             level.lens = player.view.GetComponent<NightLens>();
-            level.lantern = player.view.transform.Find("Lantern").gameObject;
+            level.lantern = player.view.transform.Find("Lantern of the player").gameObject;
             level.cityLights = cityLights;
             level.wheel = GameObject.Find("Turning part").GetComponent<BigWheel>();
             level.plane = GameObject.Find("Night flight").transform;
@@ -127,6 +128,7 @@ namespace Dunes.EditorTools
         {
             EditorSceneManager.OpenScene(ScenePath);
             Directory.CreateDirectory("Previews");
+            lantern = GameObject.Find("Lantern of the player");
             Shot("01-start-on-the-dune", new Vector3(4f, 0f, 0f), new Vector3(-60f, 22f, 22f), 1.7f);
             Shot("02-big-wheel-from-dune", new Vector3(-6f, 0f, 8f), new Vector3(-100f, 24f, 74f), 1.7f);
             Shot("03-airfield-from-dune", new Vector3(-6f, 0f, -6f), new Vector3(-100f, 6f, -130f), 1.7f);
@@ -157,20 +159,26 @@ namespace Dunes.EditorTools
                 throw new Exception("Mac build failed: " + report.summary.result);
         }
 
+        static GameObject lantern;
+
         static void Shot(string name, Vector3 from, Vector3 at, float eye, bool talking = false)
         {
             var camera = new GameObject("Preview").AddComponent<Camera>();
             var eyes = GameObject.Find("Player").GetComponent<PlayerWalker>().view;
             camera.CopyFrom(eyes);
+            // The player carries the lantern from the forest onwards.
+            lantern.SetActive(string.CompareOrdinal(name, "06") > 0 && eye < 5f);
             var lens = camera.gameObject.AddComponent<NightLens>();
             lens.shader = eyes.GetComponent<NightLens>().shader;
             camera.gameObject.AddComponent<NightGrade>().shader = lens.shader;
             camera.transform.position = OnGround(from) + Vector3.up * eye;
             camera.transform.LookAt(at);
+            lantern.transform.position = camera.transform.TransformPoint(0.4f, -0.5f, 0.3f);
             if (talking)
             {
                 lens.focus = Vector3.Distance(camera.transform.position, at);
                 lens.blur = lens.talkingBlur;
+                lens.near = 1f;
                 camera.fieldOfView = lens.talkingView;
             }
             var target = new RenderTexture(1600, 900, 24);
@@ -191,7 +199,7 @@ namespace Dunes.EditorTools
         {
             var moon = new GameObject("Moon").AddComponent<Light>();
             moon.type = LightType.Directional;
-            moon.color = Rgb(0xA8C4D8);
+            moon.color = Rgb(0xB8C4E0);
             moon.intensity = 0.16f;
             moon.shadows = LightShadows.Soft;
             moon.shadowStrength = 0.6f;
@@ -202,9 +210,9 @@ namespace Dunes.EditorTools
             RenderSettings.sun = moon;
             RenderSettings.skybox = sky;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Rgb(0x2C3E48);
-            RenderSettings.ambientEquatorColor = Rgb(0x33372F);
-            RenderSettings.ambientGroundColor = Rgb(0x1F1D18);
+            RenderSettings.ambientSkyColor = Rgb(0x2C384E);
+            RenderSettings.ambientEquatorColor = Rgb(0x383640);
+            RenderSettings.ambientGroundColor = Rgb(0x231F20);
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom; // No bright sky in the sea.
             RenderSettings.fog = false; // The lens adds the haze.
             QualitySettings.shadowDistance = 90f;
@@ -293,6 +301,11 @@ namespace Dunes.EditorTools
             Shape(PrimitiveType.Cube, "Water", parent, new Vector3(-1120f, -0.5f, 0f), new Vector3(2000f, 1f, 3000f), Paint("Water", Rgb(0x15414C), 0.8f));
             Shape(PrimitiveType.Cube, "Shallows", parent, new Vector3(-142f, -0.46f, 0f), new Vector3(44f, 1f, 3000f), Paint("Shallows", Rgb(0x2B6A70), 0.7f));
             Shape(PrimitiveType.Sphere, "Sandbank", parent, new Vector3(-430f, 0f, 60f), new Vector3(120f, 5f, 420f), Paint("Sand", Rgb(0xEBCF9A)));
+            // Dark land beyond the edge of the modelled ground, for the city lights to stand on.
+            var land = Paint("FarLand", Rgb(0x2C2E2A));
+            Shape(PrimitiveType.Cube, "Far land", parent, new Vector3(1440f, -3f, 0f), new Vector3(1900f, 9f, 5000f), land);
+            foreach (float z in new[] { -1490f, 1490f })
+                Shape(PrimitiveType.Cube, "Far land", parent, new Vector3(190f, -4f, z), new Vector3(620f, 9f, 2000f), land);
             for (int i = 0; i < 4; i++)
             {
                 var boat = Group("Boat " + (i + 1), parent, new Vector3(-210f - 32f * i, 0f, -70f + 55f * i));
@@ -350,7 +363,7 @@ namespace Dunes.EditorTools
             for (int i = 0; i < 7; i++)
             {
                 var at = OnGround(new Vector3(54f - 8.4f * i, 0f, i % 2 == 0 ? 1.4f : -1.4f)) + Vector3.up * 1.2f;
-                Shape(PrimitiveType.Cube, "Lantern", parent, at, new Vector3(0.2f, 0.25f, 0.2f), Glow("LampGlow", Amber, 2f));
+                Shape(PrimitiveType.Sphere, "Lantern", parent, at, new Vector3(0.2f, 0.25f, 0.2f), Glow("LampGlow", Amber, 2f));
                 Light(at, Amber, 0.3f, 1f, 7f);
             }
         }
@@ -363,7 +376,7 @@ namespace Dunes.EditorTools
                 foreach (float side in new[] { -1f, 1f })
                 {
                     var p = OnGround(new Vector3(-6f - 12f * i, 0f, side * (8f + 7f * i))) + Vector3.up * 0.2f;
-                    Shape(PrimitiveType.Cube, "Lantern", parent, p, new Vector3(0.25f, 0.4f, 0.25f), Glow("LampGlow", Amber, 2f));
+                    Shape(PrimitiveType.Sphere, "Lantern", parent, p, new Vector3(0.25f, 0.4f, 0.25f), Glow("LampGlow", Amber, 2f));
                     Light(p, Amber, 0.3f, 0.9f, 6f);
                 }
         }
@@ -406,7 +419,7 @@ namespace Dunes.EditorTools
 
             eyes.AddComponent<OceanSound>();
 
-            var lantern = new GameObject("Lantern").AddComponent<Light>();
+            var lantern = new GameObject("Lantern of the player").AddComponent<Light>();
             lantern.transform.SetParent(eyes.transform, false);
             lantern.transform.localPosition = new Vector3(0.4f, -0.5f, 0.3f);
             lantern.color = Amber;
@@ -440,7 +453,7 @@ namespace Dunes.EditorTools
             var person = body.gameObject.AddComponent<Townsperson>();
             person.index = index;
             person.head = head;
-            person.marker = Shape(PrimitiveType.Sphere, "Marker", body, new Vector3(0f, 2.7f + lift, 0f), new Vector3(0.35f, 0.5f, 0.35f), Glow("Marker", Rgb(0xFFC928), 1.5f));
+            person.marker = Shape(PrimitiveType.Sphere, "Marker", body, new Vector3(0f, 2.7f + lift, 0f), new Vector3(0.35f, 0.5f, 0.35f), Glow("Marker", Rgb(0xFFC928), 0.5f));
             foreach (var part in body.GetComponentsInChildren<Transform>()) GameObjectUtility.SetStaticEditorFlags(part.gameObject, 0);
 
             // A soft light from the side the player comes from, so that faces can be read.
@@ -450,6 +463,7 @@ namespace Dunes.EditorTools
             near.color = Rgb(0xFFD9A8);
             near.range = 5f;
             near.intensity = 1.1f;
+            near.shadows = LightShadows.Soft; // Plants the person on the ground.
             return person;
         }
 

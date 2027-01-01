@@ -11,12 +11,12 @@ namespace Dunes.Game
     public class NightLens : MonoBehaviour
     {
         public Shader shader;
-        public float walkingFocus = 12f, walkingBlur = 0.006f, walkingView = 62f;
+        public float walkingFocus = 18f, walkingBlur = 0.006f, walkingView = 62f;
         public float talkingBlur = 0.03f, talkingView = 34f;
 
         /// <summary>The person in focus, or null while walking.</summary>
         [System.NonSerialized] public Transform subject;
-        [System.NonSerialized] public float focus, blur;
+        [System.NonSerialized] public float focus, blur, near;
 
         Camera view;
         Material material;
@@ -41,6 +41,7 @@ namespace Dunes.Game
             float ease = 1f - Mathf.Exp(-3.5f * Time.deltaTime);
             focus = Mathf.Lerp(focus, talking ? Vector3.Distance(transform.position, subject.position) : walkingFocus, ease);
             blur = Mathf.Lerp(blur, talking ? talkingBlur : walkingBlur, ease);
+            near = Mathf.Lerp(near, talking ? 1f : 0f, ease);
             view.fieldOfView = Mathf.Lerp(view.fieldOfView, talking ? talkingView : walkingView, ease);
         }
 
@@ -48,6 +49,7 @@ namespace Dunes.Game
         {
             Shader.SetGlobalFloat("_LensFocus", focus);
             Shader.SetGlobalFloat("_LensBlur", blur);
+            Shader.SetGlobalFloat("_LensNear", near);
         }
 
         // Before transparent things are drawn, so that the lamps are not blurred twice.

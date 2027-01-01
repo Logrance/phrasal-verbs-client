@@ -27,7 +27,7 @@ Shader "Dunes/NightSky"
             {
                 float3 dir = normalize(i.dir);
                 float up = saturate(dir.y);
-                float3 top = float3(0.004, 0.010, 0.018), low = float3(0.020, 0.040, 0.042), glow = float3(0.085, 0.070, 0.042);
+                float3 top = float3(0.004, 0.010, 0.018), low = float3(0.018, 0.027, 0.038), glow = float3(0.050, 0.038, 0.024);
                 float3 colour = lerp(low, top, saturate(up * 2.2));
                 // Brightest to the south and west, where the city lights are.
                 float towards = 0.55 + 0.45 * saturate(dot(normalize(dir.xz + 0.0001), normalize(float2(-0.5, -0.9))));

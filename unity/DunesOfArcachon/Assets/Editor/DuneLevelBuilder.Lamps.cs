@@ -116,13 +116,14 @@ namespace Dunes.EditorTools
                 points.Add(new Vector3(Mathf.Cos(b) * 0.5f, 0f, Mathf.Sin(b) * 0.5f));
                 points.Add(new Vector3(Mathf.Cos(a) * 0.5f, 0f, Mathf.Sin(a) * 0.5f));
                 points.Add(Vector3.up);
+                points.AddRange(new[] { Vector3.zero, points[points.Count - 2], points[points.Count - 3] });
             }
             cone = Faceted("Cone", points);
 
             // A gable roof one unit in each direction, with its ridge along z.
             Vector3 a0 = new Vector3(-0.5f, 0f, -0.5f), b0 = new Vector3(0.5f, 0f, -0.5f), r0 = new Vector3(0f, 1f, -0.5f);
             Vector3 a1 = new Vector3(-0.5f, 0f, 0.5f), b1 = new Vector3(0.5f, 0f, 0.5f), r1 = new Vector3(0f, 1f, 0.5f);
-            roof = Faceted("Roof", new List<Vector3> { a0, r0, b0, b1, r1, a1, a0, a1, r1, a0, r1, r0, b0, r0, r1, b0, r1, b1 });
+            roof = Faceted("Roof", new List<Vector3> { a0, r0, b0, b1, r1, a1, a0, a1, r1, a0, r1, r0, b0, r0, r1, b0, r1, b1, a0, b0, b1, a0, b1, a1 });
         }
 
         static Mesh Faceted(string name, List<Vector3> points)

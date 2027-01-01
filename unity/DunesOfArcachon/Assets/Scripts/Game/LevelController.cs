@@ -82,7 +82,28 @@ namespace Dunes.Game
                 people[i].marker.SetActive(i == person && !over);
         }
 
-        void StartWalking()
+        // ---------- For Autoplay ----------
+
+        public bool CanWalk { get { return stage == Stage.Walking; } }
+        public bool NextIsInReach { get { return Distance() < TalkDistance; } }
+
+        public void StandNear(int index)
+        {
+            var who = people[index].transform;
+            player.MoveTo(who.position + who.forward * 2.6f + Vector3.up * 0.2f);
+        }
+
+        public void Type(string words)
+        {
+            typed = words;
+            Say();
+        }
+
+        public void TypeModelAnswer() { Type(Current.Turns[turn].Model); }
+
+        // ---------- Talking ----------
+
+        public void StartWalking()
         {
             stage = Stage.Walking;
             player.Frozen = false;
@@ -99,7 +120,7 @@ namespace Dunes.Game
             records[person].Hints++;
         }
 
-        void StartTalking()
+        public void StartTalking()
         {
             stage = Stage.Talking;
             player.Frozen = true;
@@ -133,7 +154,7 @@ namespace Dunes.Game
             feedback = note;
         }
 
-        void LeaveConversation()
+        public void LeaveConversation()
         {
             feedback = "";
             lens.subject = null;
@@ -225,7 +246,6 @@ namespace Dunes.Game
                 plane.rotation = Quaternion.Euler(-11f * Mathf.Clamp01(air / 60f), 180f, 0f);
                 player.MoveTo(plane.position + new Vector3(3f, 1.2f, 13f));
                 player.Turn(188f, 5f - 9f * Mathf.Clamp01(air / 120f));
-                lens.walkingFocus = 13f;
                 yield return null;
             }
             yield return Fade(1f);

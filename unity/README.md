@@ -34,5 +34,8 @@ overwrites anything moved by hand.
   background falls out of focus in a conversation. They use the Built-in Render Pipeline.
 - `Assets/Scripts/Game` is walking, talking and the review.
 
+To test a build without playing it, start the app with `-autoplay FOLDER`. It goes through the whole
+story, saves screenshots in the folder and quits.
+
 The characters' lines are scripted. No language model is connected yet, and no API key belongs in
 this project: this repository is public, so model calls should go through the backend.
