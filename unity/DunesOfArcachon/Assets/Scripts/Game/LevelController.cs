@@ -69,6 +69,9 @@ namespace Dunes.Game
 
         void Update()
         {
+            // At full strength the lantern turns a close face orange, so it dims near people.
+            float nearest = people.Min(p => Vector3.Distance(player.transform.position, p.transform.position));
+            lantern.GetComponent<Light>().intensity = Mathf.Lerp(0.25f, 1.5f, (nearest - 4f) / 5f);
             if (clicked != null)
             {
                 var action = clicked;
@@ -155,7 +158,6 @@ namespace Dunes.Game
             player.Face(people[person].head.position);
             people[person].LookAt(player.transform.position);
             lens.subject = people[person].head;
-            lantern.GetComponent<Light>().intensity = 0.25f; // At full strength it turns a close face orange.
             BeginTurn(0);
         }
 
@@ -187,7 +189,6 @@ namespace Dunes.Game
         {
             feedback = "";
             lens.subject = null;
-            lantern.GetComponent<Light>().intensity = 1.5f;
             money += Current.Money;
             var then = Current.Then;
             if (person + 1 < script.Length) person++;
@@ -195,7 +196,7 @@ namespace Dunes.Game
             switch (then)
             {
                 case StoryEvent.GetLantern: lantern.SetActive(true); break;
-                case StoryEvent.TunnelToBeach: StartCoroutine(Travel("You go down the cellar steps and under the dune...", beachArrival, 10f)); return;
+                case StoryEvent.TunnelToBeach: StartCoroutine(Travel("You go down the cellar steps and under the dune...", beachArrival, 334f)); return;
                 case StoryEvent.CartToAirport: StartCoroutine(Travel("The cart rolls through the forest and down to the shore...", airportArrival, 200f)); return;
                 case StoryEvent.RideWheel: StartCoroutine(Ride()); return;
                 case StoryEvent.TakeOff: StartCoroutine(Fly()); return;

@@ -81,6 +81,7 @@ namespace Dunes.EditorTools
             // Floodlights at the foot of the walls, as on the real ones at night.
             for (int i = 0; i < 22; i++)
             {
+                if (i == 10 || i == 11) continue; // The gate has its own lanterns.
                 float a = Mathf.PI * 2f * (i + 0.5f) / 22f;
                 var at = OnGround(OnRing(1.07f, a)) + Vector3.up * 0.5f;
                 var light = new GameObject("Floodlight").AddComponent<Light>();

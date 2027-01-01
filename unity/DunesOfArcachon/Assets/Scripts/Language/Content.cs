@@ -25,7 +25,7 @@ namespace Dunes.Language
         /// <summary>One-word verbs a learner may use instead.</summary>
         public string[] Synonyms = new string[0];
 
-        public string Name { get { return Base + " " + Particle; } }
+        public string Name { get { return Base + " " + Particle + (PrepositionAlways ? " " + Preposition : ""); } }
 
         public bool IsForm(string word)
         {
@@ -383,7 +383,7 @@ namespace Dunes.Language
                 Verb = new PhrasalVerb
                 {
                     Base = "check", Past = "checked", Ing = "checking", Third = "checks", Particle = "in",
-                    Separable = true, Preposition = "for", Meaning = "say you have arrived, at an airport or a hotel",
+                    Separable = true, Preposition = "for", Meaning = "say you have arrived, or hand over your bag, at an airport",
                     Rule = "\"Check in\" can stand alone, or take \"for\": \"check in for the flight\". You can also \"check in a bag\" or \"check it in\".",
                     Confusions =
                     {
